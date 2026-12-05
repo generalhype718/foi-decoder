@@ -91,7 +91,7 @@ footer p{margin:6px 0}
 .teach .note2{font-family:system-ui,sans-serif;font-size:.78rem;color:var(--muted);margin:8px 0 0}
 @media print{.teach{display:none!important}}
 
-/* ---------- printable record (Ms. Do's 61.39 layout) ---------- */
+/* ---------- printable ground training record ---------- */
 #recordPage{display:none}
 #recordPage.show{display:block}
 .paperwrap{width:min(920px,100% - 28px);margin:0 auto 24px}
@@ -175,7 +175,7 @@ button.ready{border-color:var(--ok)}button.ready.on{background:var(--ok);color:#
 <header class="top no-print">
   <p class="kicker">Flight instructor study tool</p>
   <h1>FOI Code Decoder</h1>
-  <p>For Menalo. No account. Nothing you type leaves this device.</p>
+  <p>No account. Lookups and saved study selections stay in this browser. Official source links open on FAA.gov.</p>
   <nav id="nav" aria-label="Sections">
     <button data-view="lookup" class="on">Lookup</button>
     <button data-view="bulk">Bulk</button>
@@ -190,12 +190,12 @@ button.ready{border-color:var(--ok)}button.ready.on{background:var(--ok);color:#
   <!-- LOOKUP -->
   <section class="view" id="view-lookup">
     <div class="panel">
-      <label for="q"><span>Type or paste an FOI code</span>
-        <input id="q" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="FI.I.A.K2a  (or words, like “laws of learning”)">
+      <label for="q"><span>Search by FOI code, concept, or student behavior</span>
+        <input id="q" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="FI.I.B.K9d, learning plateau, or “progress stopped”">
       </label>
       <div class="row"><button class="primary" id="goLookup">Decode</button><button class="text" id="clearLookup">Clear</button></div>
       <div class="chips" id="examples" aria-label="Examples"></div>
-      <small>Codes are case-insensitive. “FIIAK2a”, “fi.i.a.k2a”, “FI I A K2a” and “I A K2a” all work. You can also type words or a short description of what a student is doing. Only Area I, Fundamentals of Instructing (FI.I.A through FI.I.F) is covered.</small>
+      <small>Codes are case-insensitive. “FIIAK2a”, “fi.i.a.k2a”, “FI I A K2a” and “I A K2a” all work. For scenarios, enter what happened and one or two clues, such as what changed or what the learner said. Only Area I, Fundamentals of Instructing (FI.I.A through FI.I.F) is covered.</small>
     </div>
     <div id="lookupOut" aria-live="polite"></div>
   </section>
@@ -204,15 +204,18 @@ button.ready{border-color:var(--ok)}button.ready.on{background:var(--ok);color:#
   <section class="view" id="view-bulk" hidden>
     <div class="panel">
       <label for="bulkIn"><span>Paste your missed codes</span>
-        <textarea id="bulkIn" spellcheck="false" placeholder="FI.I.A.K2a, FI.I.A.K2d&#10;FI.I.A.K4a  FI.I.B.K5&#10;fi.i.c.k8; FI.I.C.K10b FI.I.C.K10c"></textarea>
+        <textarea id="bulkIn" spellcheck="false" placeholder="FI.I.B.K9d, FI.I.D.K3a, FI.I.E.K5"></textarea>
       </label>
       <small>Any separators work: spaces, commas, semicolons, dashes, new lines. Paste straight from your knowledge test report. Headings and other words are skipped. Results update as you type.</small>
       <div class="row" style="margin-top:10px">
         <button class="primary" id="goBulk">Decode all</button><span id="bulkLive" class="tag" aria-live="polite"></span>
-        <button id="loadSample">Use my 7 codes</button>
+        <button id="saveStudyCodes">Save codes on this device</button>
+        <button id="loadStudyCodes" hidden>Load saved codes</button>
+        <button id="forgetStudyCodes" class="text" hidden>Forget saved codes</button>
         <button class="text" id="clearBulk">Clear</button>
       </div>
     </div>
+    <p id="studyStatus" class="tag" role="status"></p>
     <div id="bulkOut" aria-live="polite"></div>
   </section>
 
@@ -227,7 +230,7 @@ button.ready{border-color:var(--ok)}button.ready.on{background:var(--ok);color:#
         <button class="chip" data-t="K">Knowledge (K)</button>
         <button class="chip" data-t="R">Risk management (R)</button>
         <button class="chip" data-t="S">Skills (S)</button>
-        <button class="chip" data-t="TEACH">Teach cards (7)</button>
+        <button class="chip" data-t="TEACH">Coaching cards</button>
       </div>
       <small id="browseCount"></small>
     </div>
@@ -247,7 +250,7 @@ button.ready{border-color:var(--ok)}button.ready.on{background:var(--ok);color:#
       <label for="pFilter" id="pFilterWrap"><span>Which cards</span>
         <select id="pFilter">
           <option value="all">All Area I</option>
-          <option value="mine">My 7 codes</option>
+          <option value="mine">Saved codes (this device)</option>
           <option value="again">Marked Again (missed cards)</option>
           <option value="new">Not seen yet</option>
           <option value="A">Task A</option><option value="B">Task B</option><option value="C">Task C</option>
@@ -277,7 +280,7 @@ button.ready{border-color:var(--ok)}button.ready.on{background:var(--ok);color:#
   <section class="view" id="view-sources" hidden>
     <div class="panel">
       <h2>How this works</h2>
-      <p><b>Codes and wording</b> come only from the FAA’s Flight Instructor for Airplane Category ACS (FAA-S-ACS-25, Nov 2023), Area of Operation I. No online decoders or third-party lists were used.</p>
+      <p><b>Codes and wording</b> come only from the FAA’s Flight Instructor for Airplane Category ACS (FAA-S-ACS-25, Nov 2023), Area of Operation I. The lookup uses local code, keyword and clue matching. It does not generate answers with AI.</p>
       <p><b>AIH pages</b> come from the Aviation Instructor’s Handbook (FAA-H-8083-9B). Each page was found by locating the matching heading or discussion in the handbook text, then the page was checked again in the FAA’s own PDF.</p>
       <ul>
         <li><b>Direct</b>: the handbook has a heading or section with the same topic.</li>
@@ -285,13 +288,15 @@ button.ready{border-color:var(--ok)}button.ready.on{background:var(--ok);color:#
         <li><b>Page to confirm</b>: no matching heading or discussion was found, so no page is guessed.</li>
       </ul>
       <h3>Open source page links</h3>
+      <p><a href="https://www.faa.gov/training_testing/testing/acs/cfi_airplane_acs_25.pdf" target="_blank" rel="noopener">Flight Instructor Airplane ACS</a> (FAA-S-ACS-25): the file has front matter, so printed page 2 is PDF viewer page 9. <a href="https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/aviation_instructors_handbook" target="_blank" rel="noopener">FAA Aviation Instructor’s Handbook index</a> lists the combined and chapter PDFs. The viewer numbers here are for the chapter files, not the combined handbook.</p>
+      <p>This decoder is a self-contained HTML file. Save the file and try opening it in airplane mode before relying on it. Save the official PDFs separately; their website links require connectivity. A browser may isolate storage differently for a local file.</p>
       <p>The FAA posts the handbook as one PDF per chapter. A link such as <code>…/04_aih_chapter_2.pdf#page=12</code> opens chapter 2 at its page 12, which is handbook page 2-12. In these chapter files the PDF page number is the same as the number after the dash.</p>
       <p class="note">The <code>#page=</code> part works in Chrome, Edge, Safari and most PDF viewers. Some phone viewers ignore it and open page 1. If that happens, scroll to the page number shown on the button. Chapter files are large (up to about 28 MB), so give them a moment to load.</p>
       <h3>Practice and memory aids</h3>
       <p>Scenario and explain cards are practice exercises, not a graded test. The situations in scenarios are written for practice; each key point cites the AIH page it comes from. Points with no page are practical checks for you to judge. Behavior clues point to possibilities to look into, not a diagnosis.</p>
       <p>Acronyms marked “Study aid” are common CFI study aids, not handbook text. Your Again and Ready marks are saved only in this browser.</p>
       <h3>Printable record</h3>
-      <p>The Bulk tab builds a “Record of Ground Training – FOI Deficiencies” page in the layout of Ms. Do’s 61.39 template. Date, duration and both signature lines stay blank for the instructor. Check it against her current template before you submit it.</p>
+      <p>The Bulk tab builds a “Record of Ground Training – FOI Deficiencies” draft. Date, duration and signatures stay blank; it is not evidence of instruction or an endorsement until the instructor completes and signs it. Check the current regulation and your instructor’s requirements.</p>
       <p class="note">This is a study aid. The ACS and AIH are the authority, and your instructor decides what is satisfactory.</p>
     </div>
   </section>
@@ -314,8 +319,8 @@ button.ready{border-color:var(--ok)}button.ready.on{background:var(--ok);color:#
 
 <footer class="no-print">
   <p><b>Sources:</b> ACS FAA-S-ACS-25 (Nov 2023), Flight Instructor for Airplane Category. AIH FAA-H-8083-9B (2020).</p>
-  <p>Last verified: Dec 3, 2026. Page links use the FAA’s per-chapter PDFs and <code>#page=</code>, which works in Chrome, Edge, Safari and most PDF viewers.</p>
-  <p>Study aid only. Version 2, preview.</p>
+  <p>ACS and AIH page labels distinguish printed pages from viewer pages. Some readers ignore the <code>#page=</code> link; use the displayed page number if needed.</p>
+  <p>Study aid only. Version 3.</p>
 </footer>
 
 <script id="data" type="application/json">{"tasks":{"A":"Effects of Human Behavior and Communication on the Learning Process","B":"Learning Process","C":"Course Development, Lesson Plans, and Classroom Training Techniques","D":"Student Evaluation, Assessment, and Testing","E":"Elements of Effective Teaching in a Professional Environment","F":"Elements of Effective Teaching that Include Risk Management and Accident Prevention"},"codes":[{"c":"FI.I.A.K1","t":"A","y":"K","e":"K1","x":"Elements of human behavior, including:","p":null,"l":"The applicant understands and explains:","a":2,"r":[{"s":"2-1","e":"2-11","k":"d","h":["Definitions of Human Behavior","Instructor and Learner Relationship","Motivation","Human Needs and Motivation","Defense Mechanisms"]}]},{"c":"FI.I.A.K1a","t":"A","y":"K","e":"K1a","x":"a. Definitions of human behavior","p":"FI.I.A.K1","l":"The applicant understands and explains:","a":2,"r":[{"s":"2-1","e":"2-1","k":"d","h":["Definitions of Human Behavior"]}]},{"c":"FI.I.A.K1b","t":"A","y":"K","e":"K1b","x":"b. Instructor and learner relationship","p":"FI.I.A.K1","l":"The applicant understands and explains:","a":2,"r":[{"s":"2-1","e":"2-2","k":"d","h":["Instructor and Learner Relationship"]}]},{"c":"FI.I.A.K1c","t":"A","y":"K","e":"K1c","x":"c. Motivation","p":"FI.I.A.K1","l":"The applicant understands and explains:","a":2,"r":[{"s":"2-2","e":"2-5","k":"d","h":["Motivation","Maintaining Motivation","Drops in Motivation"]}]},{"c":"FI.I.A.K1d","t":"A","y":"K","e":"K1d","x":"d. Human needs","p":"FI.I.A.K1","l":"The applicant understands and explains:","a":2,"r":[{"s":"2-5","e":"2-8","k":"d","h":["Human Needs and Motivation","Meeting Human Needs to Encourage Learning","Self-Actualization"]}]},{"c":"FI.I.A.K1e","t":"A","y":"K","e":"K1e","x":"e. Defense mechanisms","p":"FI.I.A.K1","l":"The applicant understands and explains:","a":2,"r":[{"s":"2-9","e":"2-11","k":"d","h":["Defense Mechanisms","Repression","Displacement"]}]},{"c":"FI.I.A.K2","t":"A","y":"K","e":"K2","x":"Learner emotional reactions, including:","p":null,"l":"The applicant understands and explains:","a":2,"r":[{"s":"2-12","e":"2-15","k":"d","h":["Learner Emotional Reactions","Anxiety","Impatience","Worry or Lack of Interest","Physical Discomfort, Illness, Fatigue, and Dehydration","Apathy Due to Inadequate Instruction","Normal Reactions to Stress"]}]},{"c":"FI.I.A.K2a","t":"A","y":"K","e":"K2a","x":"a. Anxiety and stress","p":"FI.I.A.K2","l":"The applicant understands and explains:","a":2,"r":[{"s":"2-12","e":"2-12","k":"d","h":["Learner Emotional Reactions","Anxiety"]},{"s":"2-15","e":"2-15","k":"d","h":["Normal Reactions to Stress"]}]},{"c":"FI.I.A.K2b","t":"A","y":"K","e":"K2b","x":"b. Impatience","p":"FI.I.A.K2","l":"The applicant understands and explains:","a":2,"r":[{"s":"2-12","e":"2-12","k":"d","h":["Impatience"]}]},{"c":"FI.I.A.K2c","t":"A","y":"K","e":"K2c","x":"c. Worry or lack of interest","p":"FI.I.A.K2","l":"The applicant understands and explains:","a":2,"r":[{"s":"2-13","e":"2-13","k":"d","h":["Worry or Lack of Interest"]}]},{"c":"FI.I.A.K2d","t":"A","y":"K","e":"K2d","x":"d. Physical discomfort, illness, fatigue, and dehydration","p":"FI.I.A.K2","l":"The applicant understands and explains:","a":2,"r":[{"s":"2-13","e":"2-14","k":"d","h":["Physical Discomfort, Illness, Fatigue, and Dehydration","Dehydration and Heatstroke"]}]},{"c":"FI.I.A.K2e","t":"A","y":"K","e":"K2e","x":"e. Apathy due to inadequate instruction","p":"FI.I.A.K2","l":"The applicant understands and explains:","a":2,"r":[{"s":"2-14","e":"2-14","k":"d","h":["Apathy Due to Inadequate Instruction"]}]},{"c":"FI.I.A.K3","t":"A","y":"K","e":"K3","x":"Teaching the adult learner.","p":null,"l":"The applicant understands and explains:","a":2,"r":[{"s":"2-17","e":"2-17","k":"d","h":["Teaching the Adult Learner"]}]},{"c":"FI.I.A.K4","t":"A","y":"K","e":"K4","x":"Effective communication, including:","p":null,"l":"The applicant understands and explains:","a":2,"r":[{"s":"4-1","e":"4-10","k":"d","h":["Introduction","Basic Elements of Communication","Barriers to Effective Communication","Developing Communication Skills"]}]},{"c":"FI.I.A.K4a","t":"A","y":"K","e":"K4a","x":"a. Basic elements of communication","p":"FI.I.A.K4","l":"The applicant understands and explains:","a":2,"r":[{"s":"4-2","e":"4-3","k":"d","h":["Basic Elements of Communication","Source","Symbols","Receiver"]}]},{"c":"FI.I.A.K4b","t":"A","y":"K","e":"K4b","x":"b. Barriers to effective communication","p":"FI.I.A.K4","l":"The applicant understands and explains:","a":2,"r":[{"s":"4-4","e":"4-6","k":"d","h":["Barriers to Effective Communication","Lack of Common Experience","Overuse of Abstractions","Interference"]}]},{"c":"FI.I.A.K4c","t":"A","y":"K","e":"K4c","x":"c. Developing communication skills","p":"FI.I.A.K4","l":"The applicant understands and explains:","a":2,"r":[{"s":"4-6","e":"4-10","k":"d","h":["Developing Communication Skills","Role Playing","Listening","Questioning"]}]},{"c":"FI.I.A.R1","t":"A","y":"R","e":"R1","x":"Recognizing and accommodating human behavior.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":2,"r":[{"s":"2-15","e":"2-16","k":"r","h":["Abnormal Reactions to Stress","Flight Instructor Actions Regarding Seriously Abnormal Learners"]},{"s":"2-12","e":"2-14","k":"r","h":["Learner Emotional Reactions"]}]},{"c":"FI.I.A.R2","t":"A","y":"R","e":"R2","x":"Barriers to communication.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":2,"r":[{"s":"4-4","e":"4-6","k":"d","h":["Barriers to Effective Communication"]}]},{"c":"FI.I.A.S1","t":"A","y":"S","e":"S1","x":"Give examples of how human behavior affects motivation and learning.","p":null,"l":"The applicant exhibits the skill to:","a":2,"r":[{"s":"2-2","e":"2-5","k":"r","h":["Motivation","Maintaining Motivation"]}]},{"c":"FI.I.A.S2","t":"A","y":"S","e":"S2","x":"Describe what the instructor can do to deal with:","p":null,"l":"The applicant exhibits the skill to:","a":2,"r":[{"s":"2-9","e":"2-16","k":"d","h":["Defense Mechanisms","Abnormal Reactions to Stress","Flight Instructor Actions Regarding Seriously Abnormal Learners"]}]},{"c":"FI.I.A.S2a","t":"A","y":"S","e":"S2a","x":"a. Serious abnormal emotional behavior","p":"FI.I.A.S2","l":"The applicant exhibits the skill to:","a":2,"r":[{"s":"2-15","e":"2-16","k":"d","h":["Abnormal Reactions to Stress","Flight Instructor Actions Regarding Seriously Abnormal Learners"]}]},{"c":"FI.I.A.S2b","t":"A","y":"S","e":"S2b","x":"b. Defense mechanisms","p":"FI.I.A.S2","l":"The applicant exhibits the skill to:","a":3,"r":[{"s":"2-9","e":"2-11","k":"d","h":["Defense Mechanisms"]}]},{"c":"FI.I.A.S3","t":"A","y":"S","e":"S3","x":"Use effective communication in ground and flight instruction.","p":null,"l":"The applicant exhibits the skill to:","a":3,"r":[{"s":"4-6","e":"4-10","k":"r","h":["Developing Communication Skills","Instructional Communication","Listening","Questioning"]}]},{"c":"FI.I.B.K1","t":"B","y":"K","e":"K1","x":"Definitions of learning.","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-2","e":"3-2","k":"d","h":["What is Learning?"]}]},{"c":"FI.I.B.K2","t":"B","y":"K","e":"K2","x":"Learning theory as it applies to ground and flight instruction, including:","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-2","e":"3-6","k":"d","h":["Learning Theory","Behaviorism","Cognitive Theory"]}]},{"c":"FI.I.B.K2a","t":"B","y":"K","e":"K2a","x":"a. Behaviorism","p":"FI.I.B.K2","l":"The applicant understands and explains:","a":3,"r":[{"s":"3-3","e":"3-3","k":"d","h":["Behaviorism"]}]},{"c":"FI.I.B.K2b","t":"B","y":"K","e":"K2b","x":"b. Cognitive Theory","p":"FI.I.B.K2","l":"The applicant understands and explains:","a":3,"r":[{"s":"3-4","e":"3-6","k":"d","h":["Cognitive Theory","Information Processing Theory","Constructivism"]}]},{"c":"FI.I.B.K3","t":"B","y":"K","e":"K3","x":"Perceptions and insight.","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-7","e":"3-9","k":"d","h":["Perceptions","Factors that Affect Perception","Insight"]}]},{"c":"FI.I.B.K4","t":"B","y":"K","e":"K4","x":"Acquiring knowledge.","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-9","e":"3-11","k":"d","h":["Acquiring Knowledge","Memorization","Understanding","Concept Learning"]}]},{"c":"FI.I.B.K5","t":"B","y":"K","e":"K5","x":"Laws of learning.","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-11","e":"3-13","k":"d","h":["Thorndike and the Laws of Learning","Readiness","Effect","Exercise","Primacy","Intensity","Recency"]}]},{"c":"FI.I.B.K6","t":"B","y":"K","e":"K6","x":"Domains of learning, including:","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-13","e":"3-17","k":"d","h":["Domains of Learning","Cognitive Domain","Affective Domain","Psychomotor Domain"]}]},{"c":"FI.I.B.K6a","t":"B","y":"K","e":"K6a","x":"a. Cognitive","p":"FI.I.B.K6","l":"The applicant understands and explains:","a":3,"r":[{"s":"3-14","e":"3-15","k":"d","h":["Cognitive Domain"]}]},{"c":"FI.I.B.K6b","t":"B","y":"K","e":"K6b","x":"b. Affective","p":"FI.I.B.K6","l":"The applicant understands and explains:","a":3,"r":[{"s":"3-16","e":"3-16","k":"d","h":["Affective Domain"]}]},{"c":"FI.I.B.K6c","t":"B","y":"K","e":"K6c","x":"c. Psychomotor","p":"FI.I.B.K6","l":"The applicant understands and explains:","a":3,"r":[{"s":"3-17","e":"3-17","k":"d","h":["Psychomotor Domain"]}]},{"c":"FI.I.B.K7","t":"B","y":"K","e":"K7","x":"Characteristics of learning.","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-19","e":"3-23","k":"d","h":["Characteristics of Learning","Learning Is Purposeful","Learning Is a Result of Experience","Learning Is Multifaceted","Learning Is an Active Process"]}]},{"c":"FI.I.B.K8","t":"B","y":"K","e":"K8","x":"Scenario-based training (SBT).","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-6","e":"3-6","k":"d","h":["Scenario-Based Training (SBT)"]},{"s":"3-31","e":"3-31","k":"d","h":["Scenario-Based Training (SBT)","What makes a good scenario?"]}]},{"c":"FI.I.B.K9","t":"B","y":"K","e":"K9","x":"Acquiring skill knowledge, including:","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-23","e":"3-26","k":"d","h":["Acquiring Skill Knowledge","Stages of Skill Acquisition","Knowledge of Results","How to Develop Skills","Learning Plateaus"]}]},{"c":"FI.I.B.K9a","t":"B","y":"K","e":"K9a","x":"a. Stages","p":"FI.I.B.K9","l":"The applicant understands and explains:","a":3,"r":[{"s":"3-24","e":"3-24","k":"d","h":["Stages of Skill Acquisition","Cognitive Stage","Associative Stage","Automatic Response Stage"]}]},{"c":"FI.I.B.K9b","t":"B","y":"K","e":"K9b","x":"b. Knowledge of results","p":"FI.I.B.K9","l":"The applicant understands and explains:","a":3,"r":[{"s":"3-25","e":"3-25","k":"d","h":["Knowledge of Results"]}]},{"c":"FI.I.B.K9c","t":"B","y":"K","e":"K9c","x":"c. How to develop skills","p":"FI.I.B.K9","l":"The applicant understands and explains:","a":3,"r":[{"s":"3-25","e":"3-25","k":"d","h":["How to Develop Skills"]}]},{"c":"FI.I.B.K9d","t":"B","y":"K","e":"K9d","x":"d. Learning plateaus","p":"FI.I.B.K9","l":"The applicant understands and explains:","a":3,"r":[{"s":"3-26","e":"3-26","k":"d","h":["Learning Plateaus"]}]},{"c":"FI.I.B.K10","t":"B","y":"K","e":"K10","x":"Types of practice.","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-26","e":"3-27","k":"d","h":["Types of Practice","Deliberate Practice","Blocked Practice","Random Practice"]}]},{"c":"FI.I.B.K11","t":"B","y":"K","e":"K11","x":"Evaluation versus critique.","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-28","e":"3-28","k":"d","h":["Evaluation Versus Critique"]}]},{"c":"FI.I.B.K12","t":"B","y":"K","e":"K12","x":"Distractions, interruptions, fixation, and inattention.","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-30","e":"3-31","k":"d","h":["Distractions and Interruptions","Fixation and Inattention","How to Identify Fixation or Inattention Problems"]}]},{"c":"FI.I.B.K13","t":"B","y":"K","e":"K13","x":"Errors.","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-33","e":"3-35","k":"d","h":["Errors","Kinds of Errors","Reducing Error","Error Recovery","Learning from Error"]}]},{"c":"FI.I.B.K14","t":"B","y":"K","e":"K14","x":"Memory, including:","p":null,"l":"The applicant understands and explains:","a":3,"r":[{"s":"3-35","e":"3-38","k":"d","h":["Memory","Sensory Memory","Short-Term Memory (STM)","Long-Term Memory (LTM)","How Usage Affects Memory","Forgetting"]}]},{"c":"FI.I.B.K14a","t":"B","y":"K","e":"K14a","x":"a. Sensory","p":"FI.I.B.K14","l":"The applicant understands and explains:","a":3,"r":[{"s":"3-36","e":"3-36","k":"d","h":["Sensory Memory"]}]},{"c":"FI.I.B.K14b","t":"B","y":"K","e":"K14b","x":"b. Short-Term Memory (STM) and Long-Term Memory (LTM)","p":"FI.I.B.K14","l":"The applicant understands and explains:","a":3,"r":[{"s":"3-36","e":"3-37","k":"d","h":["Short-Term Memory (STM)","Long-Term Memory (LTM)"]}]},{"c":"FI.I.B.K14c","t":"B","y":"K","e":"K14c","x":"c. How usage affects memory","p":"FI.I.B.K14","l":"The applicant understands and explains:","a":4,"r":[{"s":"3-37","e":"3-37","k":"d","h":["How Usage Affects Memory"]}]},{"c":"FI.I.B.K14d","t":"B","y":"K","e":"K14d","x":"d. Forgetting","p":"FI.I.B.K14","l":"The applicant understands and explains:","a":4,"r":[{"s":"3-37","e":"3-38","k":"d","h":["Forgetting","Retrieval Failure","Fading","Interference"]}]},{"c":"FI.I.B.K15","t":"B","y":"K","e":"K15","x":"Retention of learning.","p":null,"l":"The applicant understands and explains:","a":4,"r":[{"s":"3-38","e":"3-39","k":"d","h":["Retention of Learning","Praise Stimulates Remembering","Mnemonics"]}]},{"c":"FI.I.B.K16","t":"B","y":"K","e":"K16","x":"Transfer of learning.","p":null,"l":"The applicant understands and explains:","a":4,"r":[{"s":"3-39","e":"3-40","k":"d","h":["Transfer of Learning","Habit Formation"]}]},{"c":"FI.I.B.R1","t":"B","y":"R","e":"R1","x":"Inadequate or incomplete instruction.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":4,"r":[{"s":"8-1","e":"8-2","k":"r","h":["Providing Adequate Instruction"]},{"s":"2-14","e":"2-14","k":"r","h":["Apathy Due to Inadequate Instruction"]}]},{"c":"FI.I.B.R2","t":"B","y":"R","e":"R2","x":"Lack of learner motivation.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":4,"r":[{"s":"2-2","e":"2-5","k":"r","h":["Motivation","Maintaining Motivation","Drops in Motivation"]}]},{"c":"FI.I.B.R3","t":"B","y":"R","e":"R3","x":"Recognizing and correcting learner errors.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":4,"r":[{"s":"3-33","e":"3-35","k":"d","h":["Errors","Reducing Error","Error Recovery"]}]},{"c":"FI.I.B.S1","t":"B","y":"S","e":"S1","x":"Apply educational theories to ground and flight instruction.","p":null,"l":"The applicant exhibits the skill to:","a":4,"r":[{"s":"3-2","e":"3-6","k":"r","h":["Learning Theory","Behaviorism","Cognitive Theory"]}]},{"c":"FI.I.B.S2","t":"B","y":"S","e":"S2","x":"Recognize and correct conditions that undermine the learning process.","p":null,"l":"The applicant exhibits the skill to:","a":4,"r":[]},{"c":"FI.I.B.S3","t":"B","y":"S","e":"S3","x":"Plan for and use techniques, including realistic distractions that teach flight students how to manage a workload.","p":null,"l":"The applicant exhibits the skill to:","a":4,"r":[{"s":"3-30","e":"3-31","k":"d","h":["Distractions and Interruptions"]},{"s":"9-9","e":"9-9","k":"d","h":["Use of Distractions"]}]},{"c":"FI.I.C.K1","t":"C","y":"K","e":"K1","x":"Teaching, including:","p":null,"l":"The applicant understands and explains:","a":4,"r":[{"s":"5-1","e":"5-3","k":"d","h":["What is Teaching?","Process","Essential Teaching Skills","People Skills","Subject Matter Expertise","Management Skills","Assessment Skills"]}]},{"c":"FI.I.C.K1a","t":"C","y":"K","e":"K1a","x":"a. Process","p":"FI.I.C.K1","l":"The applicant understands and explains:","a":4,"r":[{"s":"5-1","e":"5-1","k":"d","h":["What is Teaching?","Process"]}]},{"c":"FI.I.C.K1b","t":"C","y":"K","e":"K1b","x":"b. Essential skills","p":"FI.I.C.K1","l":"The applicant understands and explains:","a":4,"r":[{"s":"5-1","e":"5-3","k":"d","h":["Essential Teaching Skills","People Skills","Subject Matter Expertise","Management Skills","Assessment Skills"]}]},{"c":"FI.I.C.K2","t":"C","y":"K","e":"K2","x":"Course of training.","p":null,"l":"The applicant understands and explains:","a":4,"r":[{"s":"5-4","e":"5-4","k":"d","h":["Course of Training"]},{"s":"7-1","e":"7-1","k":"d","h":["Course of Training"]}]},{"c":"FI.I.C.K3","t":"C","y":"K","e":"K3","x":"Preparation of a lesson, including:","p":null,"l":"The applicant understands and explains:","a":4,"r":[{"s":"5-5","e":"5-7","k":"d","h":["Preparation of a Lesson","Training Objectives and Standards","Performance-Based Objectives","Decision-Based Objectives"]}]},{"c":"FI.I.C.K3a","t":"C","y":"K","e":"K3a","x":"a. Training objectives and completion standards","p":"FI.I.C.K3","l":"The applicant understands and explains:","a":4,"r":[{"s":"5-5","e":"5-6","k":"d","h":["Training Objectives and Standards","Conditions","Criteria"]}]},{"c":"FI.I.C.K3b","t":"C","y":"K","e":"K3b","x":"b. Performance-based objectives","p":"FI.I.C.K3","l":"The applicant understands and explains:","a":4,"r":[{"s":"5-5","e":"5-6","k":"d","h":["Performance-Based Objectives","Description of the Skill or Behavior","Conditions","Criteria"]}]},{"c":"FI.I.C.K3c","t":"C","y":"K","e":"K3c","x":"c. Importance of Airman Certification Standards (ACS) in aviation training curricula","p":"FI.I.C.K3","l":"The applicant understands and explains:","a":4,"r":[{"s":"5-6","e":"5-7","k":"d","h":["The Importance of the ACS in Aviation Training Curricula"]}]},{"c":"FI.I.C.K3d","t":"C","y":"K","e":"K3d","x":"d. Decision-based objectives","p":"FI.I.C.K3","l":"The applicant understands and explains:","a":4,"r":[{"s":"5-7","e":"5-7","k":"d","h":["Decision-Based Objectives"]}]},{"c":"FI.I.C.K4","t":"C","y":"K","e":"K4","x":"Organization of material.","p":null,"l":"The applicant understands and explains:","a":4,"r":[{"s":"5-9","e":"5-10","k":"d","h":["Organization of Material","Lesson Introduction","Development","Conclusion"]}]},{"c":"FI.I.C.K5","t":"C","y":"K","e":"K5","x":"Training delivery methods, including:","p":null,"l":"The applicant understands and explains:","a":4,"r":[{"s":"5-10","e":"5-23","k":"d","h":["Training Delivery Methods","Lecture Method","Discussion Method","Guided Discussion Method","Cooperative or Group Learning Method","Demonstration-Performance Method","Drill and Practice Method"]}]},{"c":"FI.I.C.K5a","t":"C","y":"K","e":"K5a","x":"a. Lecture","p":"FI.I.C.K5","l":"The applicant understands and explains:","a":4,"r":[{"s":"5-10","e":"5-13","k":"d","h":["Lecture Method","Teaching Lecture","Preparing the Teaching Lecture","Advantages and Disadvantages of the Lecture"]}]},{"c":"FI.I.C.K5b","t":"C","y":"K","e":"K5b","x":"b. Discussion","p":"FI.I.C.K5","l":"The applicant understands and explains:","a":4,"r":[{"s":"5-13","e":"5-13","k":"d","h":["Discussion Method"]}]},{"c":"FI.I.C.K5c","t":"C","y":"K","e":"K5c","x":"c. Guided discussion","p":"FI.I.C.K5","l":"The applicant understands and explains:","a":4,"r":[{"s":"5-13","e":"5-16","k":"d","h":["Guided Discussion Method","Use of Questions in a Guided Discussion","Planning a Guided Discussion","Guiding a Discussion"]}]},{"c":"FI.I.C.K5d","t":"C","y":"K","e":"K5d","x":"d. Cooperative or group learning","p":"FI.I.C.K5","l":"The applicant understands and explains:","a":5,"r":[{"s":"5-21","e":"5-21","k":"d","h":["Cooperative or Group Learning Method"]}]},{"c":"FI.I.C.K5e","t":"C","y":"K","e":"K5e","x":"e. Demonstration-performance","p":"FI.I.C.K5","l":"The applicant understands and explains:","a":5,"r":[{"s":"5-21","e":"5-22","k":"d","h":["Demonstration-Performance Method","Explanation Phase","Demonstration Phase","Evaluation Phase"]},{"s":"9-5","e":"9-6","k":"d","h":["Demonstration-Performance Training Delivery Method"]}]},{"c":"FI.I.C.K5f","t":"C","y":"K","e":"K5f","x":"f. Drill and practice","p":"FI.I.C.K5","l":"The applicant understands and explains:","a":5,"r":[{"s":"5-22","e":"5-22","k":"d","h":["Drill and Practice Method"]}]},{"c":"FI.I.C.K6","t":"C","y":"K","e":"K6","x":"Electronic learning (e-Learning).","p":null,"l":"The applicant understands and explains:","a":5,"r":[{"s":"5-18","e":"5-20","k":"d","h":["Electronic Learning (E-Learning)","Computer-Assisted Learning (CAL) Method","Simulation, Role-Playing, and Video Gaming"]}]},{"c":"FI.I.C.K7","t":"C","y":"K","e":"K7","x":"Instructional aids and training technologies, including:","p":null,"l":"The applicant understands and explains:","a":5,"r":[{"s":"5-23","e":"5-28","k":"d","h":["Instructional Aids and Training Technologies","Reasons for Use of Instructional Aids","Guidelines for Use of Instructional Aids","Types of Instructional Aids"]}]},{"c":"FI.I.C.K7a","t":"C","y":"K","e":"K7a","x":"a. Characteristics of effective instructional aids","p":"FI.I.C.K7","l":"The applicant understands and explains:","a":5,"r":[{"s":"5-23","e":"5-23","k":"d","h":["Instructional Aid Theory"]}]},{"c":"FI.I.C.K7b","t":"C","y":"K","e":"K7b","x":"b. Reasons for use","p":"FI.I.C.K7","l":"The applicant understands and explains:","a":5,"r":[{"s":"5-23","e":"5-23","k":"d","h":["Reasons for Use of Instructional Aids"]}]},{"c":"FI.I.C.K7c","t":"C","y":"K","e":"K7c","x":"c. Guidelines for use","p":"FI.I.C.K7","l":"The applicant understands and explains:","a":5,"r":[{"s":"5-24","e":"5-24","k":"d","h":["Guidelines for Use of Instructional Aids"]}]},{"c":"FI.I.C.K7d","t":"C","y":"K","e":"K7d","x":"d. Types","p":"FI.I.C.K7","l":"The applicant understands and explains:","a":5,"r":[{"s":"5-25","e":"5-28","k":"d","h":["Types of Instructional Aids","Marker Board","Supplemental Print Material","Projected Material","Models, Mock-ups, and Cut-Aways"]}]},{"c":"FI.I.C.K8","t":"C","y":"K","e":"K8","x":"Integrated flight instruction.","p":null,"l":"The applicant understands and explains:","a":5,"r":[{"s":"9-10","e":"9-11","k":"d","h":["Integrated Flight Instruction","Development of Habit Patterns","Operating Efficiency","Procedures"]}]},{"c":"FI.I.C.K9","t":"C","y":"K","e":"K9","x":"Problem-based instruction.","p":null,"l":"The applicant understands and explains:","a":5,"r":[{"s":"5-16","e":"5-18","k":"d","h":["Problem-Based Learning","Types of Problem-Based Instruction","Collaborative Problem-Solving Method","Case Study Method"]}]},{"c":"FI.I.C.K10","t":"C","y":"K","e":"K10","x":"Planning instructional activity, including:","p":null,"l":"The applicant understands and explains:","a":5,"r":[{"s":"7-1","e":"7-9","k":"d","h":["Course of Training","Blocks of Learning","Training Syllabus","Lesson Plans"]}]},{"c":"FI.I.C.K10a","t":"C","y":"K","e":"K10a","x":"a. Blocks of learning","p":"FI.I.C.K10","l":"The applicant understands and explains:","a":5,"r":[{"s":"7-2","e":"7-2","k":"d","h":["Blocks of Learning"]}]},{"c":"FI.I.C.K10b","t":"C","y":"K","e":"K10b","x":"b. Training syllabus","p":"FI.I.C.K10","l":"The applicant understands and explains:","a":5,"r":[{"s":"7-3","e":"7-6","k":"d","h":["Training Syllabus","Syllabus Format and Content","How to Use a Training Syllabus"]}]},{"c":"FI.I.C.K10c","t":"C","y":"K","e":"K10c","x":"c. Lesson plans","p":"FI.I.C.K10","l":"The applicant understands and explains:","a":5,"r":[{"s":"7-7","e":"7-9","k":"d","h":["Lesson Plans","Purpose of the Lesson Plan","Characteristics of a Well-Planned Lesson","How to Use a Lesson Plan Properly","Lesson Plan Formats"]}]},{"c":"FI.I.C.R1","t":"C","y":"R","e":"R1","x":"Selection of teaching method.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":5,"r":[{"s":"5-10","e":"5-10","k":"r","h":["Training Delivery Methods"]}]},{"c":"FI.I.C.S1","t":"C","y":"S","e":"S1","x":"Prepare an instructional lesson plan using teaching methods and materials appropriate for Task and learner characteristics, including:","p":null,"l":"The applicant exhibits the skill to:","a":5,"r":[{"s":"7-7","e":"7-9","k":"r","h":["Lesson Plans","Lesson Plan Formats"]}]},{"c":"FI.I.C.S1a","t":"C","y":"S","e":"S1a","x":"a. Aeronautical knowledge ground lesson applicable for a classroom","p":"FI.I.C.S1","l":"The applicant exhibits the skill to:","a":5,"r":[{"s":"7-7","e":"7-9","k":"r","h":["Lesson Plans","Lesson Plan Formats"]}]},{"c":"FI.I.C.S1b","t":"C","y":"S","e":"S1b","x":"b. Maneuver introduction and ground lesson","p":"FI.I.C.S1","l":"The applicant exhibits the skill to:","a":5,"r":[{"s":"7-7","e":"7-9","k":"r","h":["Lesson Plans","Lesson Plan Formats"]}]},{"c":"FI.I.D.K1","t":"D","y":"K","e":"K1","x":"Purpose and characteristics of effective assessment.","p":null,"l":"The applicant understands and explains:","a":5,"r":[{"s":"6-1","e":"6-3","k":"d","h":["Purpose of Assessment","General Characteristics of Effective Assessment","Objective","Flexible","Acceptable","Comprehensive","Constructive","Organized","Thoughtful","Specific"]}]},{"c":"FI.I.D.K2","t":"D","y":"K","e":"K2","x":"Traditional assessments.","p":null,"l":"The applicant understands and explains:","a":5,"r":[{"s":"6-3","e":"6-5","k":"d","h":["Traditional Assessment","Characteristics of a Good Written Assessment (Test)"]}]},{"c":"FI.I.D.K3","t":"D","y":"K","e":"K3","x":"Authentic assessments, including:","p":null,"l":"The applicant understands and explains:","a":5,"r":[{"s":"6-5","e":"6-6","k":"d","h":["Authentic Assessment","Learner-Centered Assessment","Maneuver or Procedure","Assessing Risk Management Skills"]}]},{"c":"FI.I.D.K3a","t":"D","y":"K","e":"K3a","x":"a. Learner-centered assessment","p":"FI.I.D.K3","l":"The applicant understands and explains:","a":5,"r":[{"s":"6-5","e":"6-5","k":"d","h":["Learner-Centered Assessment"]}]},{"c":"FI.I.D.K3b","t":"D","y":"K","e":"K3b","x":"b. Maneuver or procedure grades","p":"FI.I.D.K3","l":"The applicant understands and explains:","a":5,"r":[{"s":"6-6","e":"6-6","k":"d","h":["Maneuver or Procedure \"Grades\""]}]},{"c":"FI.I.D.K3c","t":"D","y":"K","e":"K3c","x":"c. Assessing risk management skills","p":"FI.I.D.K3","l":"The applicant understands and explains:","a":6,"r":[{"s":"6-6","e":"6-6","k":"d","h":["Assessing Risk Management Skills"]}]},{"c":"FI.I.D.K4","t":"D","y":"K","e":"K4","x":"Choosing an effective assessment method.","p":null,"l":"The applicant understands and explains:","a":6,"r":[{"s":"6-7","e":"6-10","k":"d","h":["Choosing an Effective Assessment Method","Determine Level-of-Learning Objectives","List Indicators/Samples of Desired Behaviors","Establish Criterion Objectives","Develop Criterion-Referenced Assessment Items"]}]},{"c":"FI.I.D.K5","t":"D","y":"K","e":"K5","x":"Purposes and types of critiques.","p":null,"l":"The applicant understands and explains:","a":6,"r":[{"s":"6-10","e":"6-10","k":"d","h":["Critiques and Oral Assessments","Instructor/Learner Critique","Learner-Led Critique","Small Group Critique","Self-Critique","Written Critique"]}]},{"c":"FI.I.D.K6","t":"D","y":"K","e":"K6","x":"Oral assessment, including:","p":null,"l":"The applicant understands and explains:","a":6,"r":[{"s":"6-11","e":"6-12","k":"d","h":["Oral Assessment","Characteristics of Effective Questions","Types of Questions to Avoid","Answering Learner Questions"]}]},{"c":"FI.I.D.K6a","t":"D","y":"K","e":"K6a","x":"a. Characteristics of effective questions","p":"FI.I.D.K6","l":"The applicant understands and explains:","a":6,"r":[{"s":"6-11","e":"6-11","k":"d","h":["Characteristics of Effective Questions"]}]},{"c":"FI.I.D.K6b","t":"D","y":"K","e":"K6b","x":"b. Types of questions to avoid","p":"FI.I.D.K6","l":"The applicant understands and explains:","a":6,"r":[{"s":"6-11","e":"6-11","k":"d","h":["Types of Questions to Avoid"]}]},{"c":"FI.I.D.K6c","t":"D","y":"K","e":"K6c","x":"c. Answering learner questions","p":"FI.I.D.K6","l":"The applicant understands and explains:","a":6,"r":[{"s":"6-12","e":"6-12","k":"d","h":["Answering Learner Questions"]}]},{"c":"FI.I.D.K7","t":"D","y":"K","e":"K7","x":"Assessment of piloting ability.","p":null,"l":"The applicant understands and explains:","a":6,"r":[{"s":"9-11","e":"9-12","k":"d","h":["Assessment of Piloting Ability","Demonstrated Ability"]}]},{"c":"FI.I.D.R1","t":"D","y":"R","e":"R1","x":"Delivering an assessment.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":6,"r":[]},{"c":"FI.I.D.S1","t":"D","y":"S","e":"S1","x":"Use appropriate methods and techniques to assess learner performance in ground or flight training.","p":null,"l":"The applicant exhibits the skill to:","a":6,"r":[{"s":"6-7","e":"6-12","k":"r","h":["Choosing an Effective Assessment Method","Critiques and Oral Assessments","Oral Assessment"]}]},{"c":"FI.I.E.K1","t":"E","y":"K","e":"K1","x":"Aviation instructor responsibilities, including:","p":null,"l":"The applicant demonstrates understanding of:","a":6,"r":[{"s":"8-1","e":"8-5","k":"d","h":["Aviation Instructor Responsibilities","Helping Learners","Providing Adequate Instruction","Standards of Performance","Emphasizing the Positive","Minimizing Learner Frustration"]}]},{"c":"FI.I.E.K1a","t":"E","y":"K","e":"K1a","x":"a. Helping learners","p":"FI.I.E.K1","l":"The applicant demonstrates understanding of:","a":6,"r":[{"s":"8-1","e":"8-1","k":"d","h":["Helping Learners"]}]},{"c":"FI.I.E.K1b","t":"E","y":"K","e":"K1b","x":"b. Providing adequate instruction","p":"FI.I.E.K1","l":"The applicant demonstrates understanding of:","a":6,"r":[{"s":"8-1","e":"8-2","k":"d","h":["Providing Adequate Instruction"]}]},{"c":"FI.I.E.K1c","t":"E","y":"K","e":"K1c","x":"c. Training to established standards of performance","p":"FI.I.E.K1","l":"The applicant demonstrates understanding of:","a":6,"r":[{"s":"8-2","e":"8-2","k":"d","h":["Standards of Performance"]}]},{"c":"FI.I.E.K1d","t":"E","y":"K","e":"K1d","x":"d. Emphasizing the positive","p":"FI.I.E.K1","l":"The applicant demonstrates understanding of:","a":6,"r":[{"s":"8-2","e":"8-3","k":"d","h":["Emphasizing the Positive"]}]},{"c":"FI.I.E.K1e","t":"E","y":"K","e":"K1e","x":"e. Minimizing learner frustrations","p":"FI.I.E.K1","l":"The applicant demonstrates understanding of:","a":6,"r":[{"s":"8-4","e":"8-4","k":"d","h":["Minimizing Learner Frustration"]}]},{"c":"FI.I.E.K2","t":"E","y":"K","e":"K2","x":"Flight instructor responsibilities, including supervision and surveillance during training.","p":null,"l":"The applicant demonstrates understanding of:","a":6,"r":[{"s":"8-5","e":"8-6","k":"d","h":["Flight Instructor Responsibilities","Physiological Obstacles for Flight Learners","Ensuring Learner Skill Set","Safety Practices and Accident Prevention"]},{"s":"9-13","e":"9-13","k":"d","h":["Pilot Supervision"]}]},{"c":"FI.I.E.K3","t":"E","y":"K","e":"K3","x":"Flight instructor qualifications and professionalism.","p":null,"l":"The applicant demonstrates understanding of:","a":6,"r":[{"s":"8-7","e":"8-10","k":"d","h":["Flight Instructor Qualifications","Professionalism","Sincerity","Acceptance of the Learner","Personal Appearance and Habits","Demeanor","Proper Language","Evaluation of Learner Ability"]}]},{"c":"FI.I.E.K4","t":"E","y":"K","e":"K4","x":"Professional development.","p":null,"l":"The applicant demonstrates understanding of:","a":6,"r":[{"s":"8-10","e":"8-12","k":"d","h":["Professional Development","Continuing Education","Sources of Material"]}]},{"c":"FI.I.E.K5","t":"E","y":"K","e":"K5","x":"Instructor ethics and conduct.","p":null,"l":"The applicant demonstrates understanding of:","a":6,"r":[{"s":"5-3","e":"5-4","k":"d","h":["Instructor's Code of Ethics"]},{"s":"8-6","e":"8-6","k":"d","h":["Aviator's Model Code of Conduct"]}]},{"c":"FI.I.E.R1","t":"E","y":"R","e":"R1","x":"Fulfilling instructor responsibilities.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":6,"r":[{"s":"8-1","e":"8-6","k":"r","h":["Aviation Instructor Responsibilities","Flight Instructor Responsibilities"]}]},{"c":"FI.I.E.R2","t":"E","y":"R","e":"R2","x":"Exhibiting professionalism.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":6,"r":[{"s":"8-7","e":"8-10","k":"r","h":["Professionalism","Personal Appearance and Habits","Demeanor"]}]},{"c":"FI.I.E.S1","t":"E","y":"S","e":"S1","x":"Deliver ground or flight instruction on an evaluator-assigned Task in a manner consistent with instructor responsibilities and professional characteristics as stated in K1 through K5.","p":null,"l":"The applicant exhibits the skill to:","a":7,"r":[{"s":"8-1","e":"8-10","k":"r","h":["Aviation Instructor Responsibilities","Flight Instructor Qualifications","Professionalism"]}]},{"c":"FI.I.F.K1","t":"F","y":"K","e":"K1","x":"Teaching risk identification, assessment, and mitigation.","p":null,"l":"The applicant understands and explains:","a":7,"r":[{"s":"10-3","e":"10-3","k":"d","h":["Identifying Risk","Assessing Risk","Mitigating Risk"]},{"s":"1-3","e":"1-4","k":"d","h":["Risk Management Process","Step 1: Identify the Hazard","Step 2: Assess the Risk","Step 3: Mitigate the Risk"]}]},{"c":"FI.I.F.K2","t":"F","y":"K","e":"K2","x":"Teaching risk management tools, including:","p":null,"l":"The applicant understands and explains:","a":7,"r":[{"s":"10-4","e":"10-4","k":"d","h":["Risk Management Tools"]},{"s":"1-4","e":"1-12","k":"d","h":["The Pave Checklist","Flight Risk Assessment Tools","Three-P Model for Pilots"]}]},{"c":"FI.I.F.K2a","t":"F","y":"K","e":"K2a","x":"a. Pilot/Aircraft/enVironment/External Pressures (PAVE) checklist","p":"FI.I.F.K2","l":"The applicant understands and explains:","a":7,"r":[{"s":"10-2","e":"10-2","k":"d","h":["Risk Analysis Using the PAVE Checklist"]},{"s":"1-4","e":"1-7","k":"d","h":["The Pave Checklist"]}]},{"c":"FI.I.F.K2b","t":"F","y":"K","e":"K2b","x":"b. Flight Risk Assessment Tools (FRATs)","p":"FI.I.F.K2","l":"The applicant understands and explains:","a":7,"r":[{"s":"1-10","e":"1-11","k":"d","h":["Flight Risk Assessment Tools","Why Should I Use a FRAT?"]},{"s":"10-4","e":"10-4","k":"d","h":["flight risk assessment tool (FRAT)"]}]},{"c":"FI.I.F.K3","t":"F","y":"K","e":"K3","x":"When and how to introduce risk management.","p":null,"l":"The applicant understands and explains:","a":7,"r":[{"s":"10-2","e":"10-2","k":"d","h":["When to Teach Risk Management"]}]},{"c":"FI.I.F.K4","t":"F","y":"K","e":"K4","x":"Risk management teaching techniques by phase of instruction.","p":null,"l":"The applicant understands and explains:","a":7,"r":[{"s":"10-4","e":"10-5","k":"d","h":["Risk Management Teaching Techniques by Phase of Instruction","Pre-Solo","Cross-Country Training"]}]},{"c":"FI.I.F.K5","t":"F","y":"K","e":"K5","x":"Managing risk during flight instruction, including:","p":null,"l":"The applicant understands and explains:","a":7,"r":[{"s":"10-6","e":"10-9","k":"d","h":["Managing Risk during Flight Instruction","Common Flight Instruction Risks","External Pressure Risks","Managing Risk while Teaching Takeoffs","Managing Risk while Teaching Landings"]}]},{"c":"FI.I.F.K5a","t":"F","y":"K","e":"K5a","x":"a. Common flight instruction risks","p":"FI.I.F.K5","l":"The applicant understands and explains:","a":7,"r":[{"s":"10-6","e":"10-8","k":"d","h":["Common Flight Instruction Risks","Pilot Risks","Aircraft Risks","Environmental Risks","External Pressure Risks"]}]},{"c":"FI.I.F.K5b","t":"F","y":"K","e":"K5b","x":"b. Best practices","p":"FI.I.F.K5","l":"The applicant understands and explains:","a":7,"r":[{"s":"10-7","e":"10-7","k":"d","h":["Best Practices for Managing Risk during Flight Instruction"]}]},{"c":"FI.I.F.K5c","t":"F","y":"K","e":"K5c","x":"c. Special considerations while teaching takeoffs and landings","p":"FI.I.F.K5","l":"The applicant understands and explains:","a":7,"r":[{"s":"10-8","e":"10-9","k":"d","h":["Managing Risk while Teaching Takeoffs","Managing Risk while Teaching Landings"]}]},{"c":"FI.I.F.K6","t":"F","y":"K","e":"K6","x":"Aeronautical Decision-Making (ADM) to include using Crew Resource Management (CRM) or Single-Pilot Resource Management (SRM), as appropriate.","p":null,"l":"The applicant understands and explains:","a":7,"r":[{"s":"1-19","e":"1-26","k":"d","h":["Aeronautical Decision-Making","The Decision-Making Process","Teaching Decision-Making Skills"]},{"s":"1-15","e":"1-19","k":"d","h":["Single-Pilot Resource Management (SRM)"]}]},{"c":"FI.I.F.R1","t":"F","y":"R","e":"R1","x":"Hazards associated with providing flight instruction.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":7,"r":[{"s":"10-6","e":"10-9","k":"r","h":["Managing Risk during Flight Instruction","Common Flight Instruction Risks"]}]},{"c":"FI.I.F.R2","t":"F","y":"R","e":"R2","x":"Obstacles to maintaining situational awareness during flight instruction.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":7,"r":[{"s":"1-13","e":"1-13","k":"d","h":["Situational Awareness","Obstacles to Maintaining Situational Awareness"]}]},{"c":"FI.I.F.R3","t":"F","y":"R","e":"R3","x":"Recognizing and managing hazards arising from human behavior, including hazardous attitudes.","p":null,"l":"The applicant is able to identify, assess, and mitigate risk associated with:","a":7,"r":[{"s":"1-22","e":"1-22","k":"d","h":["Recognizing Hazardous Attitudes"]}]},{"c":"FI.I.F.S1","t":"F","y":"S","e":"S1","x":"Use scenario-based training (SBT) to demonstrate, teach, and assess risk management and Aeronautical Decision-Making (ADM) skills in the context of a Task specified by the evaluator.","p":null,"l":"The applicant exhibits the skill to:","a":7,"r":[{"s":"1-26","e":"1-27","k":"r","h":["Teaching Decision-Making Skills"]},{"s":"7-10","e":"7-10","k":"r","h":["Scenario-Based Training (SBT)"]}]},{"c":"FI.I.F.S2","t":"F","y":"S","e":"S2","x":"Identify, assess, and mitigate risks commonly associated with flight instruction by maintaining:","p":null,"l":"The applicant exhibits the skill to:","a":7,"r":[{"s":"10-6","e":"10-9","k":"r","h":["Managing Risk during Flight Instruction"]}]},{"c":"FI.I.F.S2a","t":"F","y":"S","e":"S2a","x":"a. Awareness and oversight of the learner’s actions, with timely and appropriate supervision, intervention, or mitigation as needed","p":"FI.I.F.S2","l":"The applicant exhibits the skill to:","a":7,"r":[{"s":"9-13","e":"9-13","k":"r","h":["Pilot Supervision"]},{"s":"10-6","e":"10-6","k":"r","h":["Managing Risk during Flight Instruction"]}]},{"c":"FI.I.F.S2b","t":"F","y":"S","e":"S2b","x":"b. Awareness of the learner’s cognitive/physiological state, with timely action to mitigate anxiety, fatigue, or other obstruction to learning","p":"FI.I.F.S2","l":"The applicant exhibits the skill to:","a":7,"r":[{"s":"2-12","e":"2-14","k":"r","h":["Anxiety","Fatigue"]},{"s":"8-5","e":"8-5","k":"r","h":["Physiological Obstacles for Flight Learners"]}]},{"c":"FI.I.F.S2c","t":"F","y":"S","e":"S2c","x":"c. Overall situational awareness of the aircraft’s dynamic state, its position in space, and vigilance for unexpected events or changing circumstances that occur in the environment","p":"FI.I.F.S2","l":"The applicant exhibits the skill to:","a":7,"r":[{"s":"1-13","e":"1-14","k":"d","h":["Situational Awareness","Obstacles to Maintaining Situational Awareness","Operational Pitfalls"]}]},{"c":"FI.I.F.S3","t":"F","y":"S","e":"S3","x":"Model and teach safety practices, including maintaining:","p":null,"l":"The applicant exhibits the skill to:","a":8,"r":[{"s":"9-8","e":"9-11","k":"d","h":["Positive Exchange of Flight Controls","Sterile Flight Deck Rule","See and Avoid"]}]},{"c":"FI.I.F.S3a","t":"F","y":"S","e":"S3a","x":"a. Collision avoidance while simultaneously providing instruction","p":"FI.I.F.S3","l":"The applicant exhibits the skill to:","a":8,"r":[{"s":"9-11","e":"9-11","k":"d","h":["See and Avoid"]}]},{"c":"FI.I.F.S3b","t":"F","y":"S","e":"S3b","x":"b. Avoidance of unnecessary distractions","p":"FI.I.F.S3","l":"The applicant exhibits the skill to:","a":8,"r":[{"s":"9-9","e":"9-9","k":"d","h":["Sterile Flight Deck Rule"]}]},{"c":"FI.I.F.S3c","t":"F","y":"S","e":"S3c","x":"c. Coordinated flight","p":"FI.I.F.S3","l":"The applicant exhibits the skill to:","a":8,"r":[]},{"c":"FI.I.F.S3d","t":"F","y":"S","e":"S3d","x":"d. Awareness of who is manipulating controls through positive exchange of flight controls","p":"FI.I.F.S3","l":"The applicant exhibits the skill to:","a":8,"r":[{"s":"9-8","e":"9-8","k":"d","h":["Positive Exchange of Flight Controls","Procedure"]}]},{"c":"FI.I.F.S3e","t":"F","y":"S","e":"S3e","x":"e. Continuous awareness of the aircraft’s dynamic state and position in the NAS","p":"FI.I.F.S3","l":"The applicant exhibits the skill to:","a":8,"r":[{"s":"1-13","e":"1-13","k":"r","h":["Situational Awareness"]}]}]}</script>
@@ -363,7 +368,7 @@ button.ready{border-color:var(--ok)}button.ready.on{background:var(--ok);color:#
  },
  "FI.I.A.K2d": {
   "pr": "Explain to a student how physical discomfort, illness, fatigue, and dehydration affect learning and flying. Name each one, say what it does to performance, and say what you, as the instructor, would do. Then ask one question.",
-  "ex": "A student shows up for a hot summer afternoon lesson at the training center and has had no water. An hour in, the student is making timing errors, is easily distracted, and is getting irritable. You recognize the signs, give the student a break, and get water into them before going on.",
+  "ex": "A student shows up for a hot summer afternoon lesson at the training center and has had no water. An hour in, the student is making timing errors, is easily distracted, and is getting irritable. You pause the lesson, reassess the learner, and offer water and a break if appropriate. If airborne, take the controls as needed and end the training flight if the learner is not fit to continue. Do not assume a break or water makes it safe to resume.",
   "exp": [
    "2-13",
    "2-14"
@@ -629,11 +634,13 @@ CODES.forEach(function(c){BY[c.c]=c; if(c.p){(KIDS[c.p]=KIDS[c.p]||[]).push(c.c)
 var BASE='https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/aviation_instructors_handbook/';
 var CH={1:'03',2:'04',3:'05',4:'06',5:'07',6:'08',7:'09',8:'10',9:'11',10:'12'};
 var TYPE_NAME={K:'Knowledge',R:'Risk management',S:'Skill'};
-var SAMPLE='FI.I.A.K2a, FI.I.A.K2d, FI.I.A.K4a, FI.I.B.K5, FI.I.C.K8, FI.I.C.K10b, FI.I.C.K10c';
+var ACS='https://www.faa.gov/training_testing/testing/acs/cfi_airplane_acs_25.pdf';
+var STUDY_KEY='foi.saved-study-codes.v1';
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function aihUrl(pg){var a=pg.split('-');return BASE+CH[a[0]]+'_aih_chapter_'+a[0]+'.pdf#page='+a[1];}
+function acsViewerPage(n){return n?Number(n)+7:0;}
 function refSpan(r){return r.s===r.e?r.s:r.s+' to '+r.e;}
 function areaLine(c){return 'I. Fundamentals of Instructing';}
 
@@ -739,11 +746,75 @@ function refHtml(r){
   var rng=r.s!==r.e;
   var h='<div class="ref"><b>AIH '+esc(refSpan(r))+'</b>';
   h+='<div class="heads">Headings and sections on these pages: '+esc(r.h.join('; '))+'</div>';
+  h+='<div class="tag">Chapter PDF viewer page '+esc(r.s.split('-')[1])+(rng?' to '+esc(r.e.split('-')[1]):'')+' (printed '+esc(refSpan(r))+').</div>';
   h+='<div class="row"><a class="btn small primary" target="_blank" rel="noopener" href="'+aihUrl(r.s)+'">Open source page '+esc(r.s)+' ↗</a>';
   if(rng) h+='<a class="btn small" target="_blank" rel="noopener" href="'+aihUrl(r.e)+'">Open page '+esc(r.e)+' ↗</a>';
   h+='</div></div>';
   return h;
 }
+/* Short instructional prompts, not quotations, diagnoses, or operating procedures. */
+var COACH={
+'A.K1e':['Separate what was observed from a possible defense mechanism. An equipment issue may also be real.','Use an objective replay or performance measurement. Ask what the learner noticed, then compare it with the agreed standard.','Give them a different example: can they distinguish a verifiable equipment problem from making excuses?'],
+'A.K2b':['Pressure to reach a milestone can hide gaps in the fundamentals.','Share the readiness standard and offer a short next practice goal rather than promising a solo date.','Ask the learner to explain the readiness criteria and then demonstrate them without rescue prompts.'],
+'A.K3':['Adults often want to understand the purpose and may bring useful experience and strong preferences.','Ask what the learner wants to do with flying; tie the skill to that goal and invite their input on the practice plan.','Change the example and see whether the learner can relate the skill to their own mission and demonstrate it independently.'],
+'A.K4b':['A technical word, abstraction, noise or worry can change what the learner receives. Check which barrier is present.','Replace jargon with a concrete cue and a picture or demonstration; move the discussion to a quieter setting if needed.','Ask the learner to show you the intended action or explain it without repeating your exact words.'],
+'B.K2a':['Behaviorism emphasizes the connection between observable behavior and its consequences.','Reinforce a specific good behavior, such as a correct hold-short readback, and explain what was done correctly.','Observe the next different call without coaching; did the reinforced behavior transfer appropriately?'],
+'B.K2b':['Cognitive theory emphasizes how a learner processes and connects information.','Use a simple diagram and ask the learner to explain why each action follows the last one.','Change a condition and ask the learner to predict the effect and explain why.'],
+'B.K6a':['Reciting a procedure is different from explaining, performing, or applying it to a new situation.','Let the learner explain why it works and then apply it to a realistic scenario that changes one fact.','Observe an appropriate action, not just a memorized answer. Ask what would change under a second condition.'],
+'B.K8':['A changed circumstance can reveal whether a learner can apply what they remember.','Brief a safe ground or simulator scenario with a decision point and clear limits; change one factor at a time.','Observe the first action, the reason, the use of the appropriate checklist and what the learner would do if the scenario changed.'],
+'B.K9a':['Practice can progress from deliberate steps to smooth execution; automaticity is not a substitute for judgment.','Break the skill down, demonstrate, give specific feedback, then gradually reduce coaching.','Observe the complete task unprompted under an agreed change while ensuring they can explain the safety cues.'],
+'B.K9d':['A stall in learning is a reason to investigate the cause, not a diagnosis.','Ask about fatigue, feedback, motivation and practice design. Isolate one subskill and change one variable in practice.','Compare performance before and after the change against a criterion, not just the number of repetitions.'],
+'B.K16':['Past learning can make a new task easier or interfere when a similar cue calls for a different response.','Point out what carries over and contrast what changes. Rehearse the difference in a safe setting.','Change airplanes or task conditions in a briefing: have the learner name one carried-over habit, one trap and how to avoid it.'],
+'C.K5e':['Seeing a demonstration alone does not establish skill.','Explain and show the task, then give the learner supervised practice and feedback.','Observe the learner perform to the stated standard and explain a common error and its correction.'],
+'D.K2':['A conventional quiz checks knowledge efficiently, not necessarily decision-making or performance.','Use a few questions for baseline terminology, then contrast that with a realistic performance sample.','Compare a quiz answer with the learner’s response to an unexpected variation; can they explain the choice?'],
+'D.K3':['Authentic assessment asks a learner to do or decide something that resembles the real task.','Use a manageable real-world scenario, tell them what success looks like, and let them choose.','Ask for their reasoning, then assess the decision and evidence against the stated standard.'],
+'D.K3a':['The learner should name the evidence and assess their own performance before comparing ratings.','Ask what went well, what fell short and what they would change; share your evidence and agree on the next step.','Check that their assessment references an actual cue or standard and a specific corrective action.'],
+'D.K5':['An effective critique is timely, specific, objective and about behavior rather than the person.','Ask for self-assessment first. Identify one strength, one correction and one practical next step; give negative feedback privately.','At the next attempt, does the learner identify the same cue and apply the correction unprompted?'],
+'E.K1':['Instructor responsibility includes helpful, adequate, standards-based instruction that avoids needless frustration.','Use a short brief, demonstration and feedback loop tied to the learner’s current needs.','Ask the learner to explain the goal and show the skill to an observable criterion; adjust teaching if they cannot.'],
+'E.K1a':['The learner needs meaningful guidance, not an instructor who simply gives answers.','Ask what the learner has already tried and coach one next step they can perform safely.','Can the learner take the next step and explain why it is useful without being told?'],
+'E.K1b':['Adequate instruction meets actual needs and avoids leaving important gaps.','Review prerequisite knowledge, give structured practice and document what still needs work.','Use a changed scenario to decide whether the learner can apply the material independently.'],
+'E.K1c':['A milestone is earned by demonstrated performance to the relevant standard, not by time or pressure alone.','State the observable standard in advance and show how current performance compares.','Ask the learner to identify the remaining gap, then repeat the task consistently without unsafe instructor intervention.'],
+'E.K1d':['Positive feedback should identify a real strength without hiding corrections.','Name exactly what improved and follow with one measurable next step.','Ask the learner to explain the cue that drove the good result and demonstrate it again.'],
+'E.K1e':['Repeated failure without a clear next step can increase frustration.','Reduce complexity temporarily, explain the purpose of the adjustment and rebuild one layer at a time.','Observe whether the learner can do the smaller task, then apply it when complexity returns.'],
+'E.K2':['An instructor must supervise actively and intervene before safety margins disappear.','Brief roles, transfer of controls and intervention gates before the lesson.','Have the learner brief the handoff and simulate the instructor’s call when a limit is reached.'],
+'E.K3':['Professionalism includes protecting standards, correcting errors and staying within qualifications.','If asked something you are unsure of, say what you need to verify and open the applicable source.','Ask the learner to locate and explain the source and identify when additional qualified help is needed.'],
+'E.K4':['Professional development keeps an instructor’s knowledge and practices current.','Pick one recurrent weakness, check for changes in official material and plan supervised practice or feedback.','Show what changed in a lesson and how to tell whether the change improved learning.'],
+'E.K5':['Friendship or pressure does not replace instruction, eligibility or proficiency. Records must describe what actually happened.','Explain the standard, record the real performance and plan what is needed before any sign-off. Verify authorization independently.','Change the scenario from a friend to a paying customer. Ask what gets documented and what still prevents endorsement.'],
+'E.R1':['Failure to supervise, train adequately or keep records accurate can put the learner and others at risk.','Use explicit responsibilities, readiness gates and a training record that distinguishes completed work from open items.','Ask which action the instructor would withhold and have the learner give an observable reason.'],
+'E.R2':['Professional behavior can be compromised by time, social pressure or incentives.','Say the uncertainty out loud, use the applicable standard and model how to correct your own mistake.','Ask for the decision if a manager or friend is pushing; verify that the same standard is applied.'],
+'E.S1':['Delivering a real lesson requires professional conduct and practical instructional skill together.','Brief the objective; explain or demonstrate; invite performance; give specific risk-aware feedback.','Use an unprompted performance task and ask for the cue, action and reason.'],
+'F.K1':['Identify the hazard, assess likelihood and severity, choose a mitigation, then reassess.','Work through one specific training flight and decide what would change the go/no-go call.','Change one variable; can the learner reassess and justify a new decision instead of treating a checklist as approval?'],
+'F.K2':['Risk tools surface hazards and support judgment; they do not make a flight safe by themselves.','Use a qualitative PAVE scan, then show how a scoring tool would flag one combined risk.','Ask the learner what they will change and when to reassess, not merely for the score.'],
+'F.K2a':['PAVE separates pilot, aircraft, environment and external pressures. A schedule is pressure, not evidence of safety.','With lowering ceilings and passengers waiting, identify the environment and pressure separately. Discuss delay, cancellation or an alternative.','Add a phone call from someone waiting. Can the learner name the pressure and defend a decision based on actual conditions and margins?'],
+'F.K2b':['A FRAT makes multiple risk factors and escalation thresholds visible before departure.','Fill out a sample with the learner; discuss the largest factors and changes needed to reduce them.','Change a factor and have the learner recalculate, explain escalation and say what the tool cannot decide.'],
+'F.K3':['Introduce practical risk judgment from the first lesson, not only before the checkride.','Ask the learner to identify a realistic hazard during each brief and choose a mitigation appropriate to their experience.','In a new lesson, note whether they raise a hazard and mitigation without prompting.'],
+'F.K4':['Risk instruction should match the learner’s phase: model early, coach next, then expect independent judgment.','Model one scenario, hand off a similar choice, and later vary the conditions without coaching the decision.','Check which decisions the learner now makes independently and which still require a prompt.'],
+'F.K5':['The instructor has to teach while preserving aircraft control and prioritizing threats.','Prebrief traffic, workload, controls and intervention gates, with a clear plan for stopping the lesson.','Have the learner name a stop trigger, then observe how they respond in a safe simulation.'],
+'F.K5a':['Distraction, poor division of attention and late intervention are common instruction risks.','Prebrief roles and use a short traffic/aircraft/learner scan; stop instruction when capacity is needed for flying.','Ask who is flying, who is monitoring and which cue means the instructor must act now.'],
+'F.K5b':['Good practices include clear transfer, early correction and preserving a safety margin.','Agree on intervention limits and rehearse who controls the aircraft before the maneuver.','Observe an unambiguous transfer and prove that both parties know who has control.'],
+'F.K5c':['Takeoff and landing workload rises close to the ground and leaves little room for prolonged coaching.','Brief a stable approach and intervention/go-around gates appropriate to the aircraft and operating guidance.','Ask what makes the learner go around, when they would call it, and what happens if the instructor must intervene.'],
+'F.K6':['ADM means selecting and revising a course of action using available resources.','Have the learner compare continuation, delay and diversion and state the trigger for switching plans.','Introduce new information and ask for a revised plan with the reason and resource used.'],
+'F.R1':['An instructor must manage hazards created by the lesson as well as by the underlying flight.','Before a maneuver, agree on area, aircraft limitations, roles, intervention gates and a plan to stop safely.','Change an environmental condition and ask which part of the plan must change or why the lesson stops.'],
+'F.R2':['Fixation on the learner can hide traffic, aircraft state or location.','Set scan reminders and agree that flying and threat detection come before discussion.','During a simulation, ask what changed in aircraft state or traffic while the instructor was teaching.'],
+'F.R3':['Recognize the behavior and its consequences without assuming one remark proves a hazardous attitude.','Ask for the reasoning and compare it with personal minimums or agreed limits. Practice a mitigation or relevant antidote.','Use a similar scenario with different pressure; does the learner identify and replace the risky reasoning?'],
+'F.S1':['Risk-management skill requires making and explaining a decision in a realistic task.','Run a bounded scenario with a meaningful branch and let the learner choose and defend a mitigation.','Recheck after changing one parameter; listen for the threshold and rationale, not just the diagnosis.'],
+'F.S2':['Maintain oversight of the learner, their condition and the aircraft/environment throughout the lesson.','Brief roles and practice noticing both human cues and changing aircraft conditions.','Ask the learner to name the first protect-the-aircraft action before discussing why the problem happened.'],
+'F.S2a':['If an unsafe trend needs immediate intervention, protect the aircraft first; diagnose afterward.','Prebrief intervention gates and positive control exchange, then pause coaching to intervene when required.','In a simulated trend, have the learner call who has controls and identify the cue that triggered intervention.'],
+'F.S2b':['Freezing, fatigue or discomfort can obstruct learning and compromise safety. Check what changed and whether the learner is fit.','Stop or modify training rather than pushing through an unresolved concern. If airborne prioritize aircraft control and a safe conclusion to the flight.','Ask for the observed signs, next action and conditions that must be met before training resumes.'],
+'F.S2c':['Monitor the aircraft state, terrain, traffic and changing conditions while supervising the learner.','Brief threats and avoid head-down coaching at high workload. Recheck aircraft state and surroundings after any interruption.','Have the learner report changes in position, energy or traffic, then explain the appropriate safety response.'],
+'F.S3':['Safety practices need to be shown and assessed, not just named.','Demonstrate clear controls, visual scanning and distraction control in a simple supervised maneuver.','Observe who is flying, the learner’s scan and what they do when interrupted.'],
+'F.S3a':['An instructor must still scan for traffic while giving instruction.','Brief clearing, lookout responsibilities and how either person will call traffic immediately.','Use a setup with a simulated traffic cue and see whether the learner suspends discussion and responds appropriately.'],
+'F.S3b':['Unnecessary distractions should be removed; deliberate training distractions require appropriate limits.','Brief when nonessential discussion stops. Save detailed teaching for lower workload or the ground.','Introduce a benign distraction in a safe simulation and observe priorities, scan and resumption.'],
+'F.S3c':['Monitoring coordination protects against load and control errors, especially near the ground.','Use aircraft-approved demonstrations and visual/instrument cross-checks in a safe setting.','Have the learner detect and correct a coordination error and explain why it matters. Use the ACS and aircraft materials for the operating standard.'],
+'F.S3d':['A positive exchange means both people know who is controlling the aircraft.','Rehearse the explicit handoff and acknowledgment before flight; do not assume control changed silently.','In a simulation, verify both people state and acknowledge the transfer and that control is actually transferred.'],
+'F.S3e':['Instruction does not suspend awareness of the airplane’s position, energy or airspace.','Brief position and limits and recheck them between tasks and after interruptions.','Ask the learner to state where the plane is, the nearest relevant limit and their next action if approaching it.']
+};
+function coachHtml(c){
+  var k=COACH[c.c.slice(5)]; if(!k)return '';
+  return '<div class="teach"><h3>Coach and check</h3><p class="tag">Instructional prompts, not FAA wording. Verify with the sources above.</p>'+
+    ['Interpret','Teach','Evaluate'].map(function(n,i){return '<p><b>'+n+':</b> '+esc(k[i])+'</p>';}).join('')+'</div>';
+}
+
 function teachHtml(c){
   var T=TEACH[c.c]; if(!T) return '';
   var cite=function(ps){return '<span class="cite">('+ps.map(function(p){return '<a target="_blank" rel="noopener" href="'+aihUrl(p)+'">AIH '+esc(p)+'</a>';}).join(', ')+')</span>';};
@@ -760,7 +831,7 @@ function decodeHtml(c,opts){
   opts=opts||{};
   var task=TASKS[c.t], h='';
   h+='<div class="panel result" data-code="'+c.c+'">';
-  h+='<p class="codebig">'+esc(c.c)+' <span class="pill '+c.y.toLowerCase()+'">'+TYPE_NAME[c.y]+'</span>'+(!opts.compact&&TEACH[c.c]?' <span class="pill t">Teach practice</span>':'')+'</p>';
+  h+='<p class="codebig">'+esc(c.c)+' <span class="pill '+c.y.toLowerCase()+'">'+TYPE_NAME[c.y]+'</span>'+(!opts.compact&&(TEACH[c.c]||COACH[c.c.slice(5)])?' <span class="pill t">Teach practice</span>':'')+'</p>';
   h+='<dl><dt>Area of Operation</dt><dd>'+esc(areaLine(c))+'</dd>';
   h+='<dt>Task</dt><dd>'+esc(c.t)+'. '+esc(task)+'</dd>';
   h+='<dt>ACS wording, exactly as printed</dt><dd class="exact"><div class="tag" style="margin-bottom:4px">'+esc(c.l)+'</div>';
@@ -779,12 +850,12 @@ function decodeHtml(c,opts){
   }
   if(c.c==='FI.I.D.R1') h+=drCandidates();
   if(c.c==='FI.I.A.K1d') h+=maslowNote();
-  if(!opts.compact) h+=teachHtml(c);
+  if(!opts.compact) h+=teachHtml(c)+coachHtml(c);
   var kids=KIDS[c.c];
   if(kids){
     h+='<h3>Sub-elements</h3><ul class="sub">'+kids.map(function(k){var K=BY[k];return '<li><button data-open="'+k+'"><span class="c">'+esc(k)+'</span> &nbsp;'+esc(K.x)+'</button></li>';}).join('')+'</ul>';
   }
-  h+='<p class="tag">Source: FAA-S-ACS-25, page '+(c.a||'?')+'. Handbook: FAA-H-8083-9B.</p>';
+  h+='<p class="tag">Source: <a target="_blank" rel="noopener" href="'+ACS+(c.a?'#page='+acsViewerPage(c.a):'')+'">FAA-S-ACS-25'+(c.a?' · printed '+c.a+' (PDF viewer '+acsViewerPage(c.a)+')':'')+' ↗</a> · Handbook: FAA-H-8083-9B.</p>';
   if(!opts.compact){
     h+='<div class="row"><button class="small" data-copy="'+c.c+'">Copy decode</button><button class="small" data-addbulk="'+c.c+'">Add to bulk list</button></div>';
   }
@@ -792,14 +863,14 @@ function decodeHtml(c,opts){
   return h;
 }
 function drCandidates(){
-  return '<div class="ref"><b>Related reading candidates (not yet confirmed as a match)</b><div class="heads">Suggested by the Dec 3 audit for review. The page-to-confirm label stays until you check them.</div><div class="row"><a class="btn small" target="_blank" rel="noopener" href="'+aihUrl('6-2')+'">Open AIH 6-2 ↗</a><a class="btn small" target="_blank" rel="noopener" href="'+aihUrl('6-5')+'">Open AIH 6-5 ↗</a><a class="btn small" target="_blank" rel="noopener" href="'+aihUrl('6-7')+'">Open AIH 6-7 ↗</a></div><div class="heads">Range: AIH 6-2, and 6-5 to 6-7.</div></div>';
+  return '<div class="ref"><b>Related reading candidates (not yet confirmed as a match)</b><div class="heads">These are useful related pages, not an exact heading match.</div><div class="row"><a class="btn small" target="_blank" rel="noopener" href="'+aihUrl('6-2')+'">Open AIH 6-2 ↗</a><a class="btn small" target="_blank" rel="noopener" href="'+aihUrl('6-5')+'">Open AIH 6-5 ↗</a><a class="btn small" target="_blank" rel="noopener" href="'+aihUrl('6-7')+'">Open AIH 6-7 ↗</a></div><div class="heads">Range: AIH 6-2, and 6-5 to 6-7.</div></div>';
 }
 function maslowNote(){
   return '<div class="note-maslow"><b>Maslow, one limit to know:</b> unmet needs can get in the way of learning, but a lower need does not have to be fully met before the next one matters. The AIH says needs do not have to be 100 percent met, and the order has little effect on learning. Check readiness with a pre-assessment. (<a target="_blank" rel="noopener" href="'+aihUrl('2-5')+'">AIH 2-5</a>, <a target="_blank" rel="noopener" href="'+aihUrl('2-6')+'">2-6</a>)</div>';
 }
 function plainDecode(c){
   var L=[c.c+' - Area of Operation I Fundamentals of Instructing, Task '+c.t+' '+TASKS[c.t]+', Element '+c.c.split('.').pop()+' '+recordTitle(c)];
-  L.push('  '+recordAih(c,true));
+  L.push('  ACS: '+ACS+(c.a?'#page='+acsViewerPage(c.a)+' (printed '+c.a+')':'')+'; '+recordAih(c,true));
   return L.join('\n');
 }
 
@@ -828,52 +899,171 @@ function doLookup(val){
     out.innerHTML=h; return;
   }
   // not a code: search words
-  var res=searchCodes(v,12,true), hits=res.list;
+  var res=searchCodes(v,6,true), hits=res.list;
   var h2='';
-  if(!hits.length) h2+='<div class="trap"><b>'+esc(v)+'</b><br>Not an ACS code, and no code matches those words.</div>';
+  if(!hits.length) h2+='<div class="trap"><h3>No confident FOI match</h3><p>Try a specific clue: what changed, what the learner did or said, or whether the problem was remembering, deciding, or performing.</p><div class="row"><button data-view="browse">Browse all six FOI tasks</button><button data-view="practice">Try a practice scenario</button></div></div>';
   else {
     h2+='<div class="panel"><h3>'+(res.loose?'Possible matches for your description':'Closest codes')+'</h3>';
-    if(res.loose) h2+='<p class="note">Best guesses from your words. Treat them as possibilities to look into, not a diagnosis. Try the Practice tab for full scenarios.</p>';
-    h2+=codeList(hits.map(function(c){return c.c;}))+'</div>';
+    if(res.loose) h2+='<p class="note">These are possible explanations or teaching actions based on observed cues, not a diagnosis. More than one may apply. Ask for missing facts before deciding.</p>';
+    h2+='<ul class="sub">'+hits.map(function(c){
+      var hint=res.why[c.c];
+      return '<li><button data-open="'+c.c+'"><span class="c">'+esc(c.c)+'</span> &nbsp;'+esc(c.x)+'</button>'+(hint?'<p class="tag">'+esc(hint)+'</p>':'')+'</li>';
+    }).join('')+'</ul><div class="row"><button data-view="browse">Browse all FOI tasks</button><button data-view="practice">Practice and check your explanation</button></div></div>';
   }
   out.innerHTML=h2;
 }
 var STOP={a:1,an:1,and:1,the:1,of:1,to:1,in:1,on:1,is:1,it:1,my:1,me:1,i:1,he:1,she:1,they:1,her:1,his:1,their:1,them:1,student:1,students:1,learner:1,learners:1,when:1,during:1,with:1,for:1,at:1,keeps:1,keep:1,very:1,gets:1,get:1,was:1,were:1,be:1,but:1,or:1,that:1,this:1,what:1,do:1,does:1,did:1,how:1,why:1,who:1,after:1,before:1,lesson:1,lessons:1,flight:1,always:1,never:1,just:1,so:1,up:1,out:1,about:1,really:1,seems:1,seem:1,our:1,we:1,you:1,your:1,has:1,have:1,had:1,not:1,no:1,as:1,from:1,by:1,all:1,each:1,every:1};
 var IDX=null;
-function buildIndex(){
-  IDX=CODES.map(function(c){
-    var heads=c.r.map(function(r){return r.h.join(' ');}).join(' ');
-    var T=TEACH[c.c], teach=T?[T.pr,T.ex,T.q].concat(T.kp.map(function(k){return k.t;})).join(' '):'';
-    var sc=PR.scen.filter(function(s){return s.code===c.c;}).map(function(s){return s.concept;}).join(' ');
-    var mn=PR.mnem.filter(function(m){return m.codes.indexOf(c.c)>-1;}).map(function(m){return m.ac+' '+m.letters.map(function(l){return l[1];}).join(' ');}).join(' ')+' '+PR.lists.filter(function(m){return m.codes.indexOf(c.c)>-1;}).map(function(m){return m.title+' '+m.items.map(function(l){return l[0];}).join(' ');}).join(' ');
-    var norm=function(s){return ' '+String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ';};
-    return {c:c,f:[[norm(c.c+' '+c.c.replace(/[^A-Za-z0-9]/g,'')+' '+c.x),6],[norm(PR.alias[c.c]||''),5],[norm(heads+' '+sc+' '+mn),4],[norm(c.p?BY[c.p].x:''),2],[norm(TASKS[c.t]),1],[norm(teach),1]]};
+/* Evidence cues are groups of interchangeable signals.  Terms within one group
+   are OR; groups listed together are AND. These are hypotheses, not diagnoses. */
+var CLUES=[
+  ['A.K2a','Anxiety or stress: look for a specific trigger, a freeze, or impulsive action.',[
+    [/\b(anxiety|panic\w*|freez\w*|froze\w*|fright\w*|nervous\w*|terrified|scared)\b/],
+    [/\b(anxious|worried|worry\w*|uneasy|tense|afraid|fear\w*)\b/,/\b(stall\w*|maneuv\w*|solo|lesson|takeoff|landing|checkride)\b/],
+    [/\b(blank mind|mind went blank|shut down|stopped responding|stiffened up|went quiet)\b/,/\b(flight|depart\w*|takeoff|take off|sudden\w*|surprise\w*|approach\w*|practice|stall\w*|turn\w*)\b/]]],
+  ['A.K1e','Defense mechanisms: explore the facts and motive before assigning a label.',[
+    [/\b(denial|projection|rationalization|repression|displacement|compensation|defense mechani\w*|blam\w*|excuse\w*|refus\w* to admit|won t admit)\b/],
+    [/\b(fault|responsib\w*|cause\w*)\b/,/\b(airplane\w*|aircraft|equipment|instrument\w*|instructor|wind|weather)\b/,/\b(says?|claims?|insists?|swears?|believ\w*)\b/],
+    [/\b(not (all )?that (bad|fast|hard|high)|was fine|nothing (was )?wrong|wasn t (that )?bad|overreacting|not my fault)\b/,/\b(despite|actually|evidence|knots|data|unstable|miss\w*|deviat\w*|fast|high|off centerline|fault|wrong)\b/]]],
+  ['A.K2b','Impatience: a desired milestone is not the same as readiness.',[
+    [/\b(impatien\w*|in a hurry|rush\w*|press\w*|insist\w*|push\w*|wants?)\b/,/\b(solo|cross country|checkride|advance\w*|skip\w*|move on)\b/]]],
+  ['A.K2d','Fatigue, discomfort or dehydration: ask about rest, symptoms and conditions; reassess fitness.',[
+    [/\b(fatigu\w*|dehydrat\w*|heatstroke|overheat\w*|airsick\w*|exhaust\w*|sleepless\w*|sleep deprived|sleep deprivation|poor sleep|no sleep|lack of sleep|sleep debt|worn out|burned out)\b/],
+    [/\b(slept|sleep|rest|night shift\w*|jobs?|working overnight|no days? off|lack of breaks)\b/,/\b(not|poor\w*|barely|little|two|double|weeks?|day\w*|long|drain\w*|irritab\w*|exhaust\w*)\b/],
+    [/\b(hot|heat|humid\w*|thirst\w*|without water|no water|sweat\w*)\b/,/\b(headache|drain\w*|tired|sluggish|weak\w*|slow\w*|irritab\w*|distract\w*|faint\w*)\b/],
+    [/\b(long|intense|hard|demanding|exhausting|hours?|prolonged)\b/,/\b(lesson|session|sortie|flight)\b/,/\b(slow\w*|scatter\w*|drain\w*|distract\w*|irritab\w*|timing|sluggish|miss\w*)\b/]]],
+  ['A.K3','Adult learning: make the purpose explicit and build on relevant experience.',[
+    [/\b(adult learn\w*|adult student|older learner|career chang\w*|mid career|previous career|professional background|returning adult)\b/],
+    [/\b(adult|business owner|work experience|older|background)\b/,/\b(relevan\w*|goals?|practi\w*|real world|independen\w*|self direct\w*|experience)\b/]]],
+  ['A.K4a','Communication and feedback: check whether the learner received the intended meaning.',[
+    [/\b(source|sender|sent|instructor|speaker)\b/,/\b(symbol\w*|message|receiver|receive\w*|feedback|meaning)\b/],
+    [/\b(nodd\w*|agrees?|agreeing|says yes|said yes|yes to every|understood)\b/,/\b(can t|cannot|could not|couldn t|unable to|fails? to|doesn t|didn t)\b/,/\b(explain\w*|repeat\w*|describe\w*|show\w*|tell\w*|understand\w*)\b/]]],
+  ['A.K4b','A word or instruction may not mean the same thing to the learner.',[
+    [/\b(jargon|ambigu\w*|abstraction\w*|common experience|misinterpret\w*|misunderst\w*|misunderstand\w*)\b/],
+    [/\b(say\w*|said|call\w*|told|command|phrase|means?|hear\w*|heard|instruction\w*)\b/,/\b(thinks?|thought|hear\w*|confus\w*|interpret\w*|underst\w*)\b/,/\b(stall\w*|flare\w*|roundout|round out|pitch|radio|language|word\w*|term\w*)\b/],
+    [/\b(nois\w*|headsets?|wind blowing|intercom|engine running)\b/,/\b(hear\w*|message\w*|say\w*|brief\w*)\b/]]],
+  ['B.K2a','Behaviorism: reinforcement changes observable behavior.',[
+    [/\b(behavioris\w*|operant condition\w*|classical condition\w*|stimulus response|reward\w*|reinforc\w*)\b/],
+    [/\b(behav\w*|action|response|habit|radio call)\b/,/\b(prais\w*|positive consequence|negative consequence|reward\w*)\b/,/\b(repeat\w*|consist\w*|every time|more often|changes|change)\b/]]],
+  ['B.K2b','Cognitive theory: connect information into a usable mental model.',[
+    [/\b(cognitive theory|information processing|mental model\w*|mental map\w*|make sense of information)\b/],
+    [/\b(organiz\w*|connect\w*|relat\w*)\b/,/\b(concept\w*|information|knowledge)\b/,/\b(reason|underst\w*|memor\w*|repeat\w*)\b/]]],
+  ['B.K5','Learning laws: identify what makes the learning stick, such as a strong first habit.',[
+    [/\b(primacy|recency|thorndike|laws? of learning|reep(ir|ri))\b/],
+    [/\b(first|initial|original)\b/,/\b(teach\w*|taught|practice\w*|show\w*|demonstrat\w*|learn\w*)\b/,/\b(remember\w*|stick\w*|habit\w*|hard to change|correct\w*|change\w*|unlearn\w*)\b/]]],
+  ['B.K6a','Rote recall differs from understanding, application and correlation.',[
+    [/\b(rote|by heart|word for word|ruac|levels? of learning)\b/],
+    [/\b(recite\w*|repeats?|repeat\w*|memor\w*|steps?|checklist)\b/,/\b(can t|cannot|could not|unable|fails? to|but doesn t|but does not|but freezes)\b/,/\b(why|reason\w*|explain\w*|adapt\w*|apply\w*|freez\w*|new situation)\b/]]],
+  ['B.K8','Scenario-based training: change realistic conditions and test the decision, not only recall.',[
+    [/\b(scenario based|realistic scenario|branching scenario)\b/],
+    [/\b(checklists?|procedur\w*|recit\w*|memor\w*|knows?|knew|steps?)\b/,/\b(freez\w*|hesitat\w*|cannot adapt|can t adapt|cannot apply|can t apply|new situation|chang\w* unexpectedly)\b/,/\b(emergenc\w*|depart\w*|engine|fail\w*|unexpect\w*|real\w*)\b/]]],
+  ['B.K9a','Skill acquisition: watch whether deliberate steps are becoming automatic without losing judgment.',[
+    [/\b(automaticity|automatic\w*|without thinking|second nature|no longer has to think|effortless|muscle memory)\b/],
+    [/\b(coordinat\w*|perform\w*|control\w*)\b/,/\b(smooth\w*|fluid\w*|natural\w*)\b/,/\b(practi\w*|repeat\w*|train\w*)\b/]]],
+  ['B.K9d','Learning plateau: diagnose what has stalled and try a targeted change in practice.',[
+    [/\b(plateau\w*|hit a wall|no (further )?(progress|improvement)|stopped (progressing|improving)|stopped getting better|(?:progress|improvement|performance) (stalled|level\w* off|flatlin\w*|stagnat\w*)|stuck at the same)\b/],
+    [/\b(getting better|improv\w*|progress\w*)\b/,/\b(stuck|same|not improving|no progress|no improvement|not getting better)\b/]]],
+  ['B.K16','Transfer: an earlier skill may help or interfere in the new task.',[
+    [/\b(positive transfer|negative transfer|transfer of learning)\b/],
+    [/\b(old|previous|different|former|prior|transition|switch\w*)\b/,/\b(airplane\w*|aircraft|make|model|cockpit|task\w*)\b/,/\b(habit\w*|muscle memory|reaches?|reaching|carr\w* over|help\w*|interfer\w*|learn\w*)\b/]]],
+  ['C.K5e','Demonstration-performance: show it, supervise the learner, then check the performance.',[
+    [/\b(demonstration performance|telling and doing)\b/],
+    [/\b(show\w*|demonstrat\w*|model\w*)\b/,/\b(then|afterward|take turns)\b/,/\b(supervis\w*|practi\w*|they do|them do|their turn|try it|take the controls)\b/]]],
+  ['C.K8','Integrated flight instruction: relate the same maneuver to visual and instrument references.',[
+    [/\b(integrated flight instruction)\b/],
+    [/\b(horizon|outside|visual|eyes out|sight picture|windscreen)\b/,/\b(instrument\w*|gauges?|panel|attitude indicator)\b/,/\b(both|same|teach\w*|introduc\w*|look\w*|cross check\w*|compare\w*)\b/]]],
+  ['C.K10b','A training syllabus sequences the whole course; distinguish it from a single lesson plan.',[
+    [/\b(syllabus|syllabi)\b/],
+    [/\b(stage checks?|progress checks?|milestones?|blocks of learning|entire course|whole course|across the course|certificate course)\b/,/\b(document|sequence\w*|organize\w*|curricul\w*|map|outline|move|order\w*|steps?|plan\w*|progress checks?)\b/]]],
+  ['C.K10c','A lesson plan is written for one lesson and includes what success looks like.',[
+    [/\b(lesson plans?|single instructional period)\b/],
+    [/\b(tomorrow|next lesson|one lesson|single lesson|today s lesson|write\w*|written)\b/,/\b(objective\w*|materials?|visual aid\w*|completion standard\w*|how (we|i) know|measur\w*)\b/]]],
+  ['D.K2','Traditional assessment checks knowledge; it may not test performance in a real task.',[
+    [/\b(traditional assessments?|written test|multiple choice|quiz\w*)\b/]]],
+  ['D.K3','Authentic assessment samples relevant performance or decisions under realistic conditions.',[
+    [/\b(authentic assessment|scenario based assessment)\b/],
+    [/\b(quiz\w*|explain\w*|recit\w*|written test|multiple choice)\b/,/\b(watch|observ\w*|show\w*|handl\w*|performance|realistic|decision)\b/,/\b(chang\w*|fuel plan|diver\w*|weather|situation|scenario|execute\w*)\b/]]],
+  ['D.K3a','Learner-centered assessment starts with the learner’s own evidence and rating.',[
+    [/\b(learner centered|self assess\w*|self grad\w*|self evaluat\w*|self critiqu\w*|rates? (their|his|her) own)\b/],
+    [/\b(grad\w*|rat(e|es|ing)|assess\w*|reflect\w*|critiqu\w*)\b/,/\b(own|themself|themselves)\b/,/\b(first|before|compare\w*)\b/]]],
+  ['D.K5','An effective critique is specific and constructive, not a personal judgment.',[
+    [/\b(critique\w*|debrief\w*)\b/],
+    [/\b(feedback|constructiv\w*|corrective comment\w*)\b/,/\b(specific|embarrass\w*|improv\w*|debrief\w*|landing|after|private\w*|performance)\b/]]],
+  ['E.K5','Ethics: document and endorse only what you can support; teach to the standard.',[
+    [/\b(ethic\w*|dishonest\w*|falsif\w*|fabricat\w*|pencil whip\w*)\b/],
+    [/\b(sign\w*( [a-z]+){0,3} off|endorse\w*|approve\w*|pass\w*|record\w*)\b/,/\b(friend\w*|favor\w*|pressure\w*|shortcut\w*|not (being )?ready|not (being )?proficient|omit\w*|cover up|backdat\w*)\b/]]],
+  ['E.K1d','Emphasize the positive without hiding what needs correcting.',[
+    [/\b(emphasizing the positive)\b/],
+    [/\b(feedback|praise|critique|debrief)\b/,/\b(specific|embarrass\w*|frustrat\w*|encourag\w*|what went well)\b/]]],
+  ['E.K1c','Use established, observable performance standards before approving advancement.',[
+    [/\b(established standards|observable standard|measurable standard)\b/],
+    [/\b(solo|endorse\w*|sign\w* off|advance\w*)\b/,/\b(not (being )?ready|not (being )?proficient|basic skills|meeting the standard|missed standards|doesn t meet)\b/]]],
+  ['F.K2a','PAVE: separate the external pressure from the objective aviation risks.',[
+    [/\b(pave|external pressures?|get there itis|get home itis)\b/],
+    [/\b(degrad\w*|deteriorat\w*|weather|ceilings?|storms?|visibility|winds?|headwinds?|tailwinds?|crosswind\w*)\b/,/\b(family|friend\w*|boss|owner|passengers?|late|deadline|waiting|pressure\w*|schedule)\b/,/\b(launch\w*|fly\w*|go|depart\w*|takeoff|take off|wants?|tempt\w*|need\w*)\b/]]],
+  ['F.S2a','Protect the aircraft first: supervise and intervene in time, then debrief.',[
+    [/\b(take\w*|took|grab\w*|assum\w*|transfer\w*|regain\w*)\b/,/\b(control\w*|flight controls|yoke|airplane|aircraft)\b/,/\b(stop\w*|recover\w*|low|unsafe|danger\w*|avoid\w*|protect\w*|interven\w*|freeze\w*|froze\w*)\b/],
+    [/\b(instructor oversight|timely intervention|learner supervision|when to intervene)\b/]]],
+  ['F.S2b','Check the learner’s state: manage the obstruction to learning before continuing.',[
+    [/\b(freez\w*|froze\w*|blank mind|mind went blank|fatigu\w*|dehydrat\w*|exhaust\w*|sleep deprived|panic\w*)\b/,/\b(flight|emergenc\w*|depart\w*|turn|landing|takeoff|take off|stall|lesson|approach|practice|instruction)\b/]]],
+  ['F.R3','Human-factor hazards can overlap with external pressure; do not infer a fixed attitude from one cue.',[
+    [/\b(hazardous attitude\w*|invulnerab\w*|anti authority|macho|impulsiv\w*|resignation)\b/],
+    [/\b(not going to happen to me|i can handle anything|rules don t apply|do it now|i give up|what s the use)\b/]]]
+];
+/* Atomic clues are deliberately separated from exact lexical retrieval. */
+function cueText(s){
+  return String(s).toLowerCase().replace(/[\u2018\u2019']/g,'').replace(/\b(cant|couldnt|didnt|doesnt|dont|wasnt|isnt|wont|thats|hes|shes|whats)\b/g,function(w){return {cant:'can t',couldnt:'couldn t',didnt:'didn t',doesnt:'doesn t',dont:'don t',wasnt:'wasn t',isnt:'isn t',wont:'won t',thats:'that s',hes:'he s',shes:'she s',whats:'what s'}[w];}).replace(/[^a-z0-9]+/g,' ').replace(/\bcan not\b/g,'cannot').trim();
+}
+function clueMatches(q){
+  var text=cueText(q);
+  return CLUES.map(function(r,i){
+    var strength=Math.max.apply(null,[0].concat(r[2].map(function(group){return group.every(function(p){return p.test(text);})?group.length:0;})));
+    return strength?{code:'FI.I.'+r[0],why:r[1],score:strength,index:i}:null;
+  }).filter(Boolean).sort(function(a,b){
+    var priority=function(r){return r.code==='FI.I.F.S2a'?2:r.code==='FI.I.F.S2b'?1:0;};
+    return priority(b)-priority(a)||b.score-a.score||a.index-b.index;
   });
 }
-function stem(w){ if(w.length>5) w=w.replace(/(ing|ed|es|s)$/,''); return w; }
+
+function normalizedWords(s){return cueText(s).split(/\s+/).filter(Boolean);}
+function stem(w){return w.length>5?w.replace(/(?:ing|ed|es|s)$/,''):w;}
+function buildIndex(){
+  var termSet=function(s){return new Set(normalizedWords(s).map(stem));};
+  IDX=CODES.map(function(c){
+    var heads=c.r.map(function(r){return r.h.join(' ');}).join(' ');
+    var tokens=c.c.toLowerCase().split('.');
+    return {c:c,title:cueText(c.x.replace(/^[a-z]\. /,'')), head:termSet(heads), terms:termSet(c.x), alias:termSet(PR.alias[c.c]||''),
+      code:[c.c.toLowerCase(),tokens.join(''),tokens.slice(-2).join('.'),tokens[tokens.length-1]]};
+  });
+}
 function searchCodes(q,limit,withMeta){
   if(!IDX) buildIndex();
-  var words=q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
-  var qs=words.filter(function(w){return !STOP[w];}); if(!qs.length) qs=words;
-  var res={list:[],loose:false};
+  var original=String(q||'').trim().toLowerCase(), raw=cueText(q), ws=normalizedWords(q);
+  var qs=[...new Set(ws.filter(function(w){return !STOP[w];}).map(stem))];
+  var res={list:[],loose:false,why:{}};
   if(!qs.length) return withMeta?res:[];
-  var scored=IDX.map(function(e){
-    var hits=0, score=0;
-    qs.forEach(function(w){
-      var s=stem(w), best=0;
-      e.f.forEach(function(f){ if(f[0].indexOf(' '+s)>-1&&f[1]>best) best=f[1]; });
-      if(best){hits++;score+=best;}
-    });
-    return {c:e.c,hits:hits,score:score};
-  });
-  var all=scored.filter(function(s){return s.hits===qs.length;});
-  if(!all.length&&qs.length>1){
-    var need=Math.max(1,Math.ceil(qs.length/3));
-    all=scored.filter(function(s){return s.hits>=need&&s.score>=4;}); res.loose=true;
+  var primary=IDX.filter(function(e){return e.code.indexOf(original)>-1 || e.title===raw;});
+  var cues=clueMatches(q);
+  var chosen=[], seen=new Set(), add=function(c){if(c&&!seen.has(c.c)){chosen.push(c);seen.add(c.c);}};
+  primary.forEach(function(e){add(e.c);});
+  cues.forEach(function(r){add(BY[r.code]);res.why[r.code]=r.why;});
+  // Generic keyword lookup is useful in Browse. Do not manufacture a
+  // conversational result by matching one generic word or a partial stem.
+  if(qs.length<=5 && !cues.length && !primary.length){
+    var rank=IDX.map(function(e,i){
+      var count=0, nouns=0, score=0;
+      qs.forEach(function(w){
+        var t=e.terms.has(w), a=e.alias.has(w), h=e.head.has(w);
+        if(t||a||h)count++;
+        if(t||a)nouns++;
+        score+=t?5:a?3:h?2:0;
+      });
+      return {c:e.c,i:i,count:count,nouns:nouns,score:score};
+    }).filter(function(z){return z.count===qs.length && (qs.length>1 || z.nouns>0);});
+    rank.sort(function(a,b){return b.score-a.score||a.i-b.i;}).forEach(function(z){add(z.c);});
   }
-  all.sort(function(a,b){return (b.hits-a.hits)||(b.score-a.score)||(CODES.indexOf(a.c)-CODES.indexOf(b.c));});
-  var list=all.map(function(s){return s.c;});
-  res.list=limit?list.slice(0,limit):list;
+  res.loose=cues.length>0 && primary.length===0 && ws.length>2;
+  res.list=limit?chosen.slice(0,limit):chosen;
   return withMeta?res:res.list;
 }
 
@@ -950,7 +1140,7 @@ var typeFilter='';
 function renderBrowse(){
   var q=$('bq').value.trim();
   var list=q?searchCodes(q):CODES.slice();
-  if(typeFilter==='TEACH') list=list.filter(function(c){return !!TEACH[c.c];}); else if(typeFilter) list=list.filter(function(c){return c.y===typeFilter;});
+  if(typeFilter==='TEACH') list=list.filter(function(c){return !!TEACH[c.c]||!!COACH[c.c.slice(5)];}); else if(typeFilter) list=list.filter(function(c){return c.y===typeFilter;});
   $('browseCount').textContent=list.length+' of '+CODES.length+' codes';
   var h='';
   Object.keys(TASKS).forEach(function(t){
@@ -973,7 +1163,14 @@ function loadProg(){ try{ return JSON.parse(localStorage.getItem(PKEY)||'{}')||{
 function saveProg(p){ try{ localStorage.setItem(PKEY,JSON.stringify(p)); }catch(e){} }
 function markCard(id,m){ var p=loadProg(); var o=p[id]||{n:0}; o.m=m; o.n=(o.n||0)+1; o.t=Date.now(); p[id]=o; saveProg(p); }
 function markOf(id){ var p=loadProg(); return p[id]?p[id].m:''; }
-var MINE=SAMPLE.split(', ');
+function readStudyCodes(){
+  try {var a=JSON.parse(localStorage_get(STUDY_KEY)||'[]');return Array.isArray(a)?a.filter(function(k){return Object.hasOwn(BY,k);}):[];} catch(e){return [];}
+}
+function updateStudyControls(msg){
+  var saved=readStudyCodes();
+  $('loadStudyCodes').hidden=$('forgetStudyCodes').hidden=!saved.length;
+  $('studyStatus').textContent=msg|| (saved.length?plural(saved.length,'study code')+' saved in this browser. No syncing.':'No study codes saved. Paste and save a list only on a device you control.');
+}
 function cite(ps){ if(!ps||!ps.length) return ''; return ' <span class="cite2">('+ps.map(function(p){return '<a target="_blank" rel="noopener" href="'+aihUrl(p)+'">AIH '+esc(p)+'</a>';}).join(', ')+')</span>'; }
 function pageList(ps){ return ps.map(function(p){return '<a target="_blank" rel="noopener" href="'+aihUrl(p)+'">'+esc(p)+'</a>';}).join(', '); }
 
@@ -984,7 +1181,7 @@ function deck(mode,filter){
   if(mode==='scen') cards=PR.scen.map(function(s){return {id:s.id,code:s.code,alt:s.alt||[],s:s};});
   else cards=CODES.map(function(c){return {id:'x:'+c.c,code:c.c,alt:[],c:c};});
   var codeOf=function(x){return BY[x.code];};
-  if(filter==='mine') cards=cards.filter(function(x){return MINE.indexOf(x.code)>-1||x.alt.some(function(a){return MINE.indexOf(a)>-1;});});
+  if(filter==='mine'){var saved=readStudyCodes();cards=cards.filter(function(x){return saved.indexOf(x.code)>-1||x.alt.some(function(a){return saved.indexOf(a)>-1;});});}
   else if(filter==='again') cards=cards.filter(function(x){return markOf(x.id)==='again';});
   else if(filter==='new') cards=cards.filter(function(x){return !markOf(x.id);});
   else if(/^[A-F]$/.test(filter)) cards=cards.filter(function(x){return codeOf(x).t===filter;});
@@ -1060,6 +1257,7 @@ function explAnswer(c){
   if(c.c==='FI.I.A.K1d') h+=maslowNote();
   var T=TEACH[c.c];
   if(T) h+='<h4>Key points</h4><ol class="kp">'+T.kp.map(function(k){return '<li>'+esc(k.t)+cite(k.p)+'</li>';}).join('')+'</ol>';
+  else if(COACH[c.c.slice(5)])h+=coachHtml(c);
   else h+='<p class="note">Check your explanation against the headings above. Open the page if you are unsure.</p>';
   var sc=PR.scen.filter(function(s){return s.code===c.c||(s.alt||[]).indexOf(c.c)>-1;});
   if(sc.length) h+='<p class="note">There is also a scenario card for this code.</p>';
@@ -1072,7 +1270,7 @@ function renderProgress(){
   var h='<div class="panel"><h2>Progress</h2>';
   h+=row('Scenarios',deckStats('scen','all'));
   h+=row('Explain cards, all Area I',deckStats('expl','all'));
-  h+=row('Explain cards, my 7 codes',deckStats('expl','mine'));
+  h+=row('Explain cards, saved codes on this device',deckStats('expl','mine'));
   Object.keys(TASKS).forEach(function(t){h+=row('Explain cards, Task '+t,deckStats('expl',t));});
   var ms={n:PR.mnem.length,a:0,r:0}; PR.mnem.forEach(function(m){var k=markOf(m.id);if(k==='again')ms.a++;else if(k==='ready')ms.r++;}); ms.u=ms.n-ms.a-ms.r;
   h+=row('Memory aid recall',ms);
@@ -1204,7 +1402,17 @@ $('clearLookup').addEventListener('click',function(){$('q').value='';$('lookupOu
 $('goBulk').addEventListener('click',function(){clearTimeout(bulkTimer);doBulk();});
 $('bulkIn').addEventListener('input',scheduleBulk);
 $('clearBulk').addEventListener('click',function(){$('bulkIn').value='';$('bulkOut').innerHTML='';lastBulk=[];});
-$('loadSample').addEventListener('click',function(){$('bulkIn').value=SAMPLE.replace(/, /g,'\n');doBulk();});
+$('saveStudyCodes').addEventListener('click',function(){
+  var valid=bulkCodes().good;
+  if(!valid.length){updateStudyControls('No valid FOI codes to save. Paste one or more Area I codes first.');return;}
+  localStorage_set(STUDY_KEY,JSON.stringify(valid));
+  updateStudyControls(JSON.stringify(readStudyCodes())===JSON.stringify(valid)?plural(valid.length,'study code')+' saved on this device. Invalid, duplicate and out-of-area entries were not saved.':'This browser did not allow local storage. Codes were not saved.');
+});
+$('loadStudyCodes').addEventListener('click',function(){$('bulkIn').value=readStudyCodes().join('\n');doBulk();});
+$('forgetStudyCodes').addEventListener('click',function(){
+  localStorage_set(STUDY_KEY,'[]');
+  updateStudyControls(readStudyCodes().length?'This browser could not clear saved codes. Clear this site’s local data in browser settings.':'Saved codes forgotten. Bulk input stays visible until you clear it.');
+});
 $('bq').addEventListener('input',renderBrowse);
 $('typeChips').addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(!b)return;typeFilter=b.getAttribute('data-t');Array.prototype.forEach.call($('typeChips').querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});renderBrowse();});
 $('bulkOut').addEventListener('click',function(e){
@@ -1214,19 +1422,23 @@ $('bulkOut').addEventListener('click',function(e){
 $('backBulk').addEventListener('click',function(){showRecord(false);show('bulk');});
 $('printRec').addEventListener('click',function(){window.print();});
 // examples
-$('examples').innerHTML=['FI.I.A.K2a','FI.I.B.K5','FI.I.C.K10b','FI.I.D.K6a','FI.I.F.R2'].map(function(c){return '<button class="chip" data-open="'+c+'">'+c+'</button>';}).join('');
+$('examples').innerHTML=['FI.I.A.K1e','FI.I.B.K9d','FI.I.C.K5e','FI.I.D.K3a','FI.I.E.K5','FI.I.F.K2a'].map(function(c){return '<button class="chip" data-open="'+c+'">'+c+'</button>';}).join('');
 renderBrowse();
+updateStudyControls();
+try{
+  var qparam=new URLSearchParams(window.location.search).get('q');
+  if(qparam)doLookup(qparam.slice(0,350));
+}catch(e){}
 // record toolbar: name + option, inserted once
 (function(){
   var tb=document.querySelector('#recordPage .panel.no-print');
   var box=document.createElement('div');
   box.innerHTML='<label for="studentName"><span>Student name</span><input id="studentName" type="text" autocomplete="name" placeholder="Full name, as on your test report"></label><label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input id="inclRel" type="checkbox" checked style="width:24px;min-height:24px;height:24px"> <span style="font-weight:400;display:inline">Include related-reading pages (marked “related”)</span></label>';
   tb.insertBefore(box,tb.firstChild);
-  $('studentName').value=localStorage_get('foi_name')||'';
-  $('studentName').addEventListener('input',function(){localStorage_set('foi_name',this.value);buildRecord();});
+  $('studentName').addEventListener('input',buildRecord);
   $('inclRel').addEventListener('change',buildRecord);
 })();
-window.FOI={BY:BY,parseCode:parseCode,tokenize:tokenize,extractCodes:extractCodes,searchCodes:searchCodes,recordTitle:recordTitle,recordAih:recordAih,CODES:CODES,lastBulk:function(){return lastBulk.slice();},PR:PR,progress:function(){return loadProg();}};
+window.FOI={BY:BY,parseCode:parseCode,tokenize:tokenize,extractCodes:extractCodes,searchCodes:searchCodes,recordTitle:recordTitle,recordAih:recordAih,CODES:CODES,clueMatches:clueMatches,coaching:COACH,acsViewerPage:acsViewerPage,aihUrl:aihUrl,readStudyCodes:readStudyCodes,lastBulk:function(){return lastBulk.slice();},PR:PR,progress:function(){return loadProg();}};
 })();
 </script>
 </body>
