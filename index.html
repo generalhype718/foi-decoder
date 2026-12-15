@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#143028">
 <meta name="description" content="Decode FOI ACS codes from the Flight Instructor ACS and find the matching Aviation Instructor's Handbook page.">
 <title>FOI Code Decoder</title>
@@ -10,7 +10,10 @@
 <style>
 :root{color-scheme:light;--bg:#f4f0e6;--paper:#fffdf8;--ink:#1b140c;--muted:#3d342b;--line:#cfc3b2;--green:#143028;--green-ink:#f3f7f4;--trap:#6f1d1d;--trap-bg:#fde8e4;--ok:#14532d;--ok-bg:#e5f6ea;--warn:#6a4b00;--warn-bg:#fff4d4;font-family:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;font-size:18px;line-height:1.45}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);margin:0}
+body{background:var(--bg);color:var(--ink);margin:0;padding:calc(env(safe-area-inset-top, 0px) + 60px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top, 0px) + 60px)}
+a.toolkit-home{position:fixed;z-index:10000;top:calc(env(safe-area-inset-top, 0px) + 8px);left:calc(env(safe-area-inset-left, 0px) + 8px);display:inline-flex;align-items:center;justify-content:center;min-height:44px;height:44px;padding:0 14px;border-radius:999px;background:rgba(18,18,18,.82);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 1px 3px rgba(0,0,0,.28);font-family:system-ui,-apple-system,sans-serif;font-size:.9rem;font-weight:600;line-height:1;letter-spacing:.01em;text-decoration:none;white-space:nowrap}
+a.toolkit-home:link,a.toolkit-home:visited,a.toolkit-home:hover,a.toolkit-home:active{color:#fff;text-decoration:none}
 button,input,textarea,select{font:inherit;color:inherit}
 button,.btn{border:2px solid var(--green);background:var(--paper);border-radius:12px;min-height:48px;padding:10px 14px;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
 button.primary,button.on,.btn.primary{background:var(--green);color:var(--green-ink)}
@@ -165,13 +168,15 @@ button.ready{border-color:var(--ok)}button.ready.on{background:var(--ok);color:#
 @page{size:letter;margin:1in}
 @media print{
   .no-print{display:none!important}
-  body{background:#fff}
+  body{background:#fff;padding:0}
+  html{scroll-padding-top:0}
   .paperwrap{width:100%;margin:0}
   .paper{border:0;box-shadow:none;padding:0;margin:0;max-width:none}
 }
 </style>
 </head>
 <body>
+<a class="toolkit-home no-print" href="https://generalhype718.github.io/">⌂ Toolkit</a>
 <header class="top no-print">
   <p class="kicker">Flight instructor study tool</p>
   <h1>FOI Code Decoder</h1>
